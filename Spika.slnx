@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Spika.Api/Spika.Api.csproj" />
+    <Project Path="src/Spika.Application/Spika.Application.csproj" />
+    <Project Path="src/Spika.Domain/Spika.Domain.csproj" />
+    <Project Path="src/Spika.Infrastructure/Spika.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Spika.Tests/Spika.Tests.csproj" />
+  </Folder>
+</Solution>
