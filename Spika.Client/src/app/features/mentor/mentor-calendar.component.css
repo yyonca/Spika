@@ -1,0 +1,29 @@
+/* Önizleme: soluk görünür, tıklanmaz */
+.preview { opacity: 0.75; user-select: none; cursor: default; }
+.block { margin-top: 1.5rem; }
+.small { font-size: 0.85rem; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+.stat { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; }
+.stat strong { font-family: var(--font-heading); font-size: 1.6rem; }
+
+.calendar-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.9rem; font-size: 0.8rem; color: var(--color-muted); }
+.legend-item { display: inline-flex; align-items: center; gap: 0.35rem; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.swatch.open { background: #dbeafe; border: 1px solid var(--color-primary); }
+.swatch.booked { background: #ffedd5; border: 1px solid var(--color-accent); }
+.swatch.done { background: #dcfce7; border: 1px solid var(--color-success); }
+
+.calendar-wrap { overflow-x: auto; margin-top: 1rem; }
+.calendar { display: grid; border: 1px solid #e2e8f0; border-radius: var(--radius); overflow: hidden; min-width: 540px; }
+.corner, .day, .hour, .cell { border-right: 1px solid #f1f5f9; border-bottom: 1px solid #f1f5f9; }
+.day { padding: 0.5rem; font-size: 0.8rem; font-weight: 600; text-align: center; background: #f8fafc; color: var(--color-muted); }
+.corner { background: #f8fafc; }
+.hour { padding: 0.5rem; font-size: 0.75rem; color: var(--color-muted); text-align: right; }
+.cell { min-height: 40px; background: repeating-linear-gradient(45deg, transparent 0 8px, #f8fafc 8px 16px); }
+.empty { text-align: center; margin: 0.75rem 0 0; font-style: italic; }
+
+.profile { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; font-size: 0.85rem; }
+.profile > div { display: flex; flex-direction: column; gap: 0.35rem; }
+.placeholder { height: 0.9rem; width: 70%; border-radius: 4px; background: #e2e8f0; }

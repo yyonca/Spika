@@ -1,0 +1,115 @@
+<div class="container">
+  @if (loading()) {
+    <p class="state">Yükleniyor...</p>
+  } @else if (loadError()) {
+    <div class="state error">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="btn secondary" (click)="load()">Tekrar dene</button>
+    </div>
+  } @else if (school(); as s) {
+    <header class="card school-header">
+      <div>
+        <h2>
+          {{ s.name }}
+          @if (s.isVerified) {
+            <span class="badge verified">Doğrulandı</span>
+          } @else {
+            <span class="badge pending">Onay bekliyor</span>
+          }
+        </h2>
+        <p class="muted">{{ typeLabel(s.type) }} · {{ s.province }}, {{ s.district }}</p>
+        @if (!s.isVerified) {
+          <p class="muted small">Okulunuz admin onayına kadar bağışçılara görünmez.</p>
+        }
+      </div>
+      <dl class="stats">
+        <div><dt>Öğrenci sayısı</dt><dd>{{ s.studentCount }}</dd></div>
+        <div><dt>Açık ihtiyaç</dt><dd>{{ openNeedsCount() }}</dd></div>
+        <div><dt>Konum</dt><dd class="small">{{ s.latitude | number: '1.2-2' }}° K, {{ s.longitude | number: '1.2-2' }}° D</dd></div>
+      </dl>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h3>İhtiyaç listesi</h3>
+        @if (s.needs.length) {
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>Ürün</th><th>Kategori</th><th>Karşılanan</th><th>Yaş grubu</th><th>Durum</th><th></th></tr>
+              </thead>
+              <tbody>
+                @for (need of s.needs; track need.id) {
+                  <tr [class.editing]="editingNeed()?.id === need.id">
+                    <td>{{ need.itemName }}</td>
+                    <td>{{ categoryLabel(need.category) }}</td>
+                    <td>
+                      {{ need.fulfilledQuantity }} / {{ need.quantity }}
+                      @if (need.reservedQuantity > 0) {
+                        <span class="muted small">({{ need.reservedQuantity }} rezerve)</span>
+                      }
+                    </td>
+                    <td>{{ need.ageGroup }}</td>
+                    <td><span class="badge" [class]="'badge status-' + need.status">{{ statusLabels[need.status] }}</span></td>
+                    <td><button type="button" class="btn secondary small-btn" (click)="startEdit(need)">Düzenle</button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="muted">Henüz ihtiyaç eklenmedi. Sağdaki formdan ilk ihtiyacınızı ekleyin.</p>
+        }
+      </section>
+
+      <section class="card">
+        <h3>{{ editingNeed() ? 'İhtiyacı düzenle' : 'Yeni ihtiyaç ekle' }}</h3>
+        <form [formGroup]="needForm" (ngSubmit)="submit()">
+          <div class="field">
+            <label for="category">Kategori</label>
+            <select id="category" formControlName="category" class="control">
+              @for (c of categories; track c.value) {
+                <option [ngValue]="c.value">{{ c.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="itemName">Ürün</label>
+            <input id="itemName" formControlName="itemName" class="control" placeholder="Örn. hikâye kitabı" />
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="quantity">Adet</label>
+              <input id="quantity" type="number" min="1" formControlName="quantity" class="control" />
+            </div>
+            <div class="field">
+              <label for="ageGroup">Yaş grubu</label>
+              <input id="ageGroup" formControlName="ageGroup" class="control" placeholder="Örn. 1-4. sınıf" />
+            </div>
+          </div>
+
+          <fieldset class="conditions">
+            <legend>Kabul koşulları</legend>
+            <label class="check"><input type="checkbox" formControlName="onlyNewOrLightlyUsed" /> Yalnızca yeni veya az kullanılmış</label>
+            <label class="check"><input type="checkbox" formControlName="noSmallParts" /> Küçük parça içermemeli</label>
+            <label class="check"><input type="checkbox" formControlName="cleanAndComplete" /> Temiz ve eksiksiz</label>
+          </fieldset>
+
+          @for (e of formErrors(); track e) {
+            <p class="form-error">{{ e }}</p>
+          }
+          @if (successMessage()) {
+            <p class="form-success">{{ successMessage() }}</p>
+          }
+
+          <button type="submit" class="btn" [disabled]="needForm.invalid || saving()">
+            {{ saving() ? 'Kaydediliyor...' : (editingNeed() ? 'Değişiklikleri kaydet' : 'İhtiyacı kaydet') }}
+          </button>
+          @if (editingNeed()) {
+            <button type="button" class="btn secondary" (click)="cancelEdit()">Vazgeç</button>
+          }
+        </form>
+      </section>
+    </div>
+  }
+</div>

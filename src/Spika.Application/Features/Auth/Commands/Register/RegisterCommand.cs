@@ -23,17 +23,19 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, AuthRespo
 
     public async Task<AuthResponse> Handle(RegisterCommand request, CancellationToken cancellationToken)
     {
-        var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Request.Email, cancellationToken);
+        // E-posta büyük/küçük harf ve boşluktan bağımsız eşleşir
+        var email = request.Request.Email.Trim().ToLowerInvariant();
+        var existingUser = await _context.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
         if (existingUser != null)
         {
-            throw new ConflictException("Email is already in use.");
+            throw new ConflictException("Bu e-posta adresi zaten kullanılıyor.");
         }
 
         var user = new User
         {
             Id = Guid.NewGuid(),
             FullName = request.Request.FullName,
-            Email = request.Request.Email,
+            Email = email,
             Role = request.Request.Role,
             CreatedAt = DateTime.UtcNow
         };

@@ -1,0 +1,23 @@
+h2 { margin-top: 0.75rem; }
+h3 { margin-top: 1.25rem; }
+.small { font-size: 0.85rem; }
+
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0.75rem;
+}
+.step {
+  padding: 0.4rem 0.8rem;
+  border: 1px dashed var(--color-primary);
+  border-radius: 999px;
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.arrow { color: var(--color-muted); }
+.badge.exit { background: #fee2e2; color: var(--color-danger); margin-left: 0.3rem; }

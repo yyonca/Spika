@@ -409,12 +409,15 @@ namespace Spika.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("Distirict")
+                    b.Property<string>("District")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
                     b.Property<bool>("IsDigitallyReady")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsRejected")
                         .HasColumnType("boolean");
 
                     b.Property<bool>("IsVerified")

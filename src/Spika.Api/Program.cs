@@ -1,8 +1,11 @@
 using System.Text;
+using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using Spika.Api.Common;
+using Spika.Application.Common.Behaviors;
 using Spika.Application.Common.Interfaces;
 using Spika.Infrastructure.Authentication;
 using Spika.Infrastructure.Persistence;
@@ -12,14 +15,41 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo { Title = "Spika API", Version = "v1" });
+
+    options.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Description = "JWT Bearer token girin (örn. \"eyJhbGci...\" — \"Bearer \" ön eki eklenmesine gerek yok)",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.Http,
+        Scheme = JwtBearerDefaults.AuthenticationScheme,
+        BearerFormat = "JWT"
+    });
+
+    options.AddSecurityRequirement(doc => new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecuritySchemeReference(JwtBearerDefaults.AuthenticationScheme, doc),
+            new List<string>()
+        }
+    });
+});
+
+// MediatR Registration
+builder.Services.AddMediatR(cfg =>
+{
+    cfg.RegisterServicesFromAssembly(typeof(Spika.Application.DTOs.AuthResponse).Assembly);
+    cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+});
+
+builder.Services.AddValidatorsFromAssembly(typeof(Spika.Application.DTOs.AuthResponse).Assembly);
 
 // Global Exception Handling
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
-
-// MediatR Registration
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Spika.Application.DTOs.AuthResponse).Assembly));
 
 // Database Context
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -49,6 +79,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
+const string AngularDevCorsPolicy = "AngularDevCors";
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(AngularDevCorsPolicy, policy =>
+        policy.WithOrigins("http://localhost:4200", "http://localhost:4201")
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -69,6 +108,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseCors(AngularDevCorsPolicy);
 
 app.UseAuthentication(); // Önemli: Authorization'dan önce olmalı
 app.UseAuthorization();

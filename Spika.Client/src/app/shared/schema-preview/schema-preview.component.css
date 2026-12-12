@@ -1,0 +1,38 @@
+.block { margin-top: 1.5rem; }
+.small { font-size: 0.85rem; }
+.empty { text-align: center; padding: 1.5rem; font-style: italic; }
+
+.models {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.model { border: 1px dashed var(--color-border); border-radius: var(--radius); overflow: hidden; }
+.model-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.1rem 0.5rem;
+  padding: 0.6rem 0.8rem;
+  background: #eef4fb;
+  font-size: 0.85rem;
+}
+.model-head code { font-weight: 700; color: var(--color-primary); font-size: 0.95rem; }
+
+.model ul { list-style: none; margin: 0; padding: 0.4rem 0.8rem 0.6rem; }
+.model li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.85rem;
+}
+.model li:last-child { border-bottom: none; }
+.field { font-weight: 600; }
+.type { color: var(--color-accent); font-family: ui-monospace, monospace; font-size: 0.8rem; }
+.note { flex-basis: 100%; font-size: 0.78rem; }

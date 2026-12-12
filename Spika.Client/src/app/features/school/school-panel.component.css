@@ -1,0 +1,7 @@
+.school-header { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; }
+.school-header h2 { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.stats { display: flex; gap: 2rem; margin: 0; }
+.stats dt { font-size: 0.75rem; color: var(--color-muted); }
+.stats dd { margin: 0; font-family: var(--font-heading); font-size: 1.5rem; font-weight: 700; }
+.stats dd.small { font-size: 0.95rem; padding-top: 0.4rem; }
+tr.editing { background: #eef4fb; }

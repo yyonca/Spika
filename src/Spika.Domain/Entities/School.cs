@@ -9,10 +9,11 @@ public class School : BaseEntity
     public SchoolType Type { get; set; }
     public int StudentCount { get; set; }
     public string Province { get; set; } = default!;
-    public string Distirict { get; set; } = default!;
+    public string District { get; set; } = default!;
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public bool IsVerified { get; set; }
+    public bool IsRejected { get; set; }
     public bool IsDigitallyReady { get; set; }
 
     public Guid ManagerId { get; set; }
