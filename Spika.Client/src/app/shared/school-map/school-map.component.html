@@ -1,0 +1,61 @@
+<div class="map-wrap">
+  <div #mapEl class="map-container"></div>
+
+  @if (selected(); as school) {
+    <aside class="info-card" aria-live="polite" [attr.aria-label]="school.name + ' bilgileri'">
+      <header class="info-head">
+        <div>
+          <h4>{{ school.name }}</h4>
+          <p class="muted small">{{ typeLabel(school.type) }} · {{ school.province }}, {{ school.district }}</p>
+        </div>
+        <button type="button" class="close-btn" (click)="close()" aria-label="Kartı kapat">×</button>
+      </header>
+
+      <div class="badges">
+        @if (school.isVerified) {
+          <span class="badge verified">Doğrulandı</span>
+        } @else {
+          <span class="badge pending">Onay bekliyor</span>
+        }
+        @if (school.isDigitallyReady) {
+          <span class="badge status-Open">Dijital hazır</span>
+        }
+      </div>
+
+      <dl class="facts">
+        <div><dt>Öğrenci</dt><dd>{{ school.studentCount }}</dd></div>
+        <div><dt>Açık ihtiyaç</dt><dd>{{ school.openNeedsCount }}</dd></div>
+        <div><dt>İhtiyaç puanı</dt><dd>{{ school.needScore }} / 100</dd></div>
+        <div><dt>Konum</dt><dd>{{ school.latitude.toFixed(2) }}°, {{ school.longitude.toFixed(2) }}°</dd></div>
+      </dl>
+
+      <h5>İhtiyaçlar</h5>
+      @if (detailLoading()) {
+        <p class="muted small">Yükleniyor...</p>
+      } @else if (detailError()) {
+        <p class="form-error">{{ detailError() }}</p>
+      } @else if (detail(); as d) {
+        <ul class="needs">
+          @for (need of d.needs; track need.id) {
+            <li>
+              <div class="need-row">
+                <span>{{ need.itemName }} <span class="muted small">· {{ categoryLabel(need.category) }}</span></span>
+                <span class="badge" [class]="'badge status-' + need.status">{{ statusLabels[need.status] }}</span>
+              </div>
+              <div class="progress" role="progressbar" [attr.aria-valuenow]="need.fulfilledQuantity" aria-valuemin="0" [attr.aria-valuemax]="need.quantity" [attr.aria-label]="need.itemName + ' karşılanma durumu'">
+                <span [style.width.%]="(need.fulfilledQuantity / need.quantity) * 100"></span>
+              </div>
+              <p class="muted small">
+                {{ need.fulfilledQuantity }} / {{ need.quantity }} karşılandı
+                @if (need.reservedQuantity > 0) { · {{ need.reservedQuantity }} rezerve }
+                · {{ need.ageGroup }}
+              </p>
+            </li>
+          } @empty {
+            <li class="muted small">Bu okul henüz ihtiyaç girmedi.</li>
+          }
+        </ul>
+      }
+    </aside>
+  }
+</div>

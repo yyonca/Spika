@@ -1,0 +1,49 @@
+@for (table of tables(); track table.title) {
+  <section class="card block">
+    <h3>{{ table.title }}</h3>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            @for (col of table.columns; track col) {
+              <th>{{ col }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="empty muted" [attr.colspan]="table.columns.length">Henüz kayıt yok</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+}
+
+@if (models().length) {
+  <section class="card block">
+    <h3>Veri modeli</h3>
+    <p class="muted small">Bu modeller veritabanında hazır; onları kullanan ekranlar sonraki sürümde yazılacak.</p>
+    <div class="models">
+      @for (model of models(); track model.name) {
+        <div class="model">
+          <div class="model-head">
+            <code>{{ model.name }}</code>
+            <span class="muted">{{ model.label }}</span>
+          </div>
+          <ul>
+            @for (field of model.fields; track field.name) {
+              <li>
+                <code class="field">{{ field.name }}</code>
+                <span class="type">{{ field.type }}</span>
+                @if (field.note) {
+                  <span class="note muted">{{ field.note }}</span>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </section>
+}

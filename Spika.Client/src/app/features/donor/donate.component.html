@@ -1,0 +1,125 @@
+<div class="container">
+  <a routerLink="/bagisci/okullar" class="back-link">← Okullara dön</a>
+
+  @if (loading()) {
+    <p class="state">Yükleniyor...</p>
+  } @else if (loadError()) {
+    <div class="state error"><p>{{ loadError() }}</p></div>
+  } @else if (packageCode(); as code) {
+    <section class="card success">
+      <span class="badge verified">Bağışın oluşturuldu</span>
+      <h2>Teşekkürler!</h2>
+      <p class="muted">Paket kodun aşağıda. Paketin üzerine bu kodu yaz; depo ve okul teslim alırken bu kodla doğrular.</p>
+      <p class="package-code" aria-label="Paket kodu">{{ code }}</p>
+      <p class="muted small">{{ school()?.name }} · {{ totalQuantity() }} ürün · {{ deliveryLabel() }}</p>
+      <div class="success-actions">
+        <a routerLink="/bagisci/okullar" class="btn">Okullara dön</a>
+      </div>
+    </section>
+  } @else if (school(); as s) {
+    <header class="page-head">
+      <h2>{{ s.name }}</h2>
+      <p class="muted">{{ typeLabel(s.type) }} · {{ s.province }}, {{ s.district }} · {{ s.studentCount }} öğrenci</p>
+    </header>
+
+    <div class="grid">
+      <div class="steps">
+        <section class="card">
+          <h3><span class="step-no">1</span> Ne bağışlamak istersin?</h3>
+          <p class="muted small">Yalnızca okulun henüz karşılanmamış ihtiyaçları listelenir.</p>
+
+          @for (need of openNeeds(); track need.id) {
+            <article class="need" [class.selected]="selectionFor(need).quantity > 0">
+              <div class="need-info">
+                <h4>{{ need.itemName }}</h4>
+                <p class="muted small">
+                  {{ categoryLabel(need.category) }} · Kalan ihtiyaç: {{ remaining(need) }} adet · {{ need.ageGroup }}
+                </p>
+                <ul class="conditions">
+                  @if (need.onlyNewOrLightlyUsed) { <li>Yalnızca yeni veya az kullanılmış</li> }
+                  @if (need.noSmallParts) { <li>Küçük parça içermemeli</li> }
+                  @if (need.cleanAndComplete) { <li>Temiz ve eksiksiz</li> }
+                </ul>
+              </div>
+
+              <div class="need-controls">
+                <div class="stepper" role="group" [attr.aria-label]="need.itemName + ' adedi'">
+                  <button type="button" (click)="step(need, -1)" [disabled]="selectionFor(need).quantity === 0" aria-label="Azalt">−</button>
+                  <input type="number" min="0" [max]="remaining(need)" [value]="selectionFor(need).quantity"
+                         (change)="onQuantityInput(need, $event)"
+                         [attr.aria-label]="need.itemName + ' adedi'" />
+                  <button type="button" (click)="step(need, 1)" [disabled]="selectionFor(need).quantity >= remaining(need)" aria-label="Artır">+</button>
+                </div>
+                @if (selectionFor(need).quantity > 0) {
+                  <label class="condition-select">
+                    <span class="small">Durumu</span>
+                    <select class="control" [value]="selectionFor(need).condition"
+                            (change)="onConditionChange(need, $event)">
+                      @for (c of conditions; track c.value) {
+                        <option [value]="c.value" [disabled]="!isConditionAllowed(need, c.value)">{{ c.label }}</option>
+                      }
+                    </select>
+                  </label>
+                }
+              </div>
+            </article>
+          } @empty {
+            <p class="state">Bu okulun şu an bağışlanabilecek açık ihtiyacı yok.</p>
+          }
+        </section>
+
+        <section class="card">
+          <h3><span class="step-no">2</span> Teslim yöntemi</h3>
+          <div class="methods" role="radiogroup" aria-label="Teslim yöntemi">
+            @for (m of deliveryMethods; track m.value) {
+              <label class="method" [class.selected]="deliveryMethod() === m.value">
+                <input type="radio" name="delivery" [value]="m.value" [checked]="deliveryMethod() === m.value" (change)="deliveryMethod.set(m.value)" />
+                <span>
+                  <strong>{{ m.label }}</strong>
+                  <span class="muted small">{{ m.description }}</span>
+                </span>
+              </label>
+            }
+          </div>
+          <label class="check">
+            <input type="checkbox" [checked]="isAnonymous()" (change)="onAnonymousChange($event)" />
+            Okula adımı göstermeden (anonim) bağışla
+          </label>
+        </section>
+      </div>
+
+      <aside class="card summary">
+        <h3><span class="step-no">3</span> Onay</h3>
+        <p class="muted small">Bağış yaptığın okul</p>
+        <p class="summary-school">{{ s.name }}</p>
+
+        <h4>Seçimlerin</h4>
+        @if (selectedItems().length) {
+          <ul class="summary-items">
+            @for (item of selectedItems(); track item.need.id) {
+              <li>
+                <span>{{ item.need.itemName }} <span class="muted small">· {{ conditionLabel(item.condition) }}</span></span>
+                <strong>{{ item.quantity }} adet</strong>
+              </li>
+            }
+          </ul>
+          <p class="muted small">Teslim: {{ deliveryLabel() }}@if (isAnonymous()) { · Anonim }</p>
+        } @else {
+          <p class="muted small">Henüz ürün seçmedin. Soldaki listeden adet belirle.</p>
+        }
+
+        @for (e of submitErrors(); track e) {
+          <p class="form-error">{{ e }}</p>
+        }
+        <button type="button" class="btn" [disabled]="!selectedItems().length || submitting()" (click)="submit()">
+          {{ submitting() ? 'Gönderiliyor...' : 'Bağışı onayla' }}
+        </button>
+
+        <div class="info-box small">
+          <strong>Bağışın nereye gidiyor?</strong>
+          Paket depoda kontrol edilir, rotaya eklenir ve okul teslim aldığında paket koduyla onaylanır.
+        </div>
+      </aside>
+    </div>
+  }
+</div>

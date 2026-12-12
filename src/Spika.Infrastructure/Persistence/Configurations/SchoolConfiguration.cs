@@ -23,7 +23,7 @@ public class SchoolConfiguration : IEntityTypeConfiguration<School>
             .IsRequired()
             .HasMaxLength(50);
 
-        builder.Property(s => s.Distirict)
+        builder.Property(s => s.District)
             .IsRequired()
             .HasMaxLength(50);
 

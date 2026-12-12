@@ -1,0 +1,41 @@
+<div class="auth-wrapper">
+  <div class="brand-side">
+    <app-logo [size]="22" class="brand-logo" />
+    <div class="brand-copy">
+      <h1>Adil destek, eşit gelecek.</h1>
+      <p>Spika, Latincede "başak" demek: adalet tanrıçası Astraea'nın elinde tuttuğu, Başak takımyıldızının en parlak yıldızı. Biz de desteği adil dağıtıyor, en çok ihtiyacı olan okula ulaştırıyoruz.</p>
+    </div>
+  </div>
+  <div class="form-side">
+    <div class="card">
+      <h2>Giriş yap</h2>
+      <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+        <div class="mb">
+          <label>E-posta</label>
+          <input type="email" formControlName="email" class="input" />
+        </div>
+        <div class="mb">
+          <label>Parola</label>
+          <input type="password" formControlName="password" class="input" />
+        </div>
+        @for (e of errors(); track e) {
+          <p class="form-error">{{ e }}</p>
+        }
+        <button type="submit" class="btn" [disabled]="loginForm.invalid">Giriş yap</button>
+      </form>
+      <p class="mt">Hesabın yok mu? <a routerLink="/kayit">Kayıt ol</a></p>
+
+      @if (devUsers().length) {
+        <div class="dev-users">
+          <h3>Hızlı giriş <span>(geliştirme)</span></h3>
+          @for (user of devUsers(); track user.id) {
+            <button type="button" class="dev-user" (click)="quickLogin(user)">
+              <span class="dev-name">{{ user.fullName }}</span>
+              <span class="dev-meta">{{ user.email }} · {{ roleLabels[user.role] || user.role }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

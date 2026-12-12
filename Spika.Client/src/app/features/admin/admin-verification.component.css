@@ -1,0 +1,13 @@
+.stat-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 1.5rem 0; }
+.stat span { display: block; font-size: 0.8rem; color: var(--color-muted); }
+.stat strong { font-family: var(--font-heading); font-size: 1.8rem; }
+.actions { display: flex; gap: 0.5rem; justify-content: flex-end; }
+.map-section, .mentors-section { margin-top: 1.5rem; }
+.legend { display: flex; gap: 1.25rem; font-size: 0.85rem; color: #475569; margin-bottom: 0.75rem; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.35rem; vertical-align: middle; }
+.dot.verified { background: #1F5FAD; }
+.dot.pending { background: #F59E0B; }
+
+@media (max-width: 768px) {
+  .stat-cards { grid-template-columns: 1fr; }
+}

@@ -18,27 +18,38 @@ public static class DbInitializer
         var adminUser = new User
         {
             Id = Guid.NewGuid(),
-            FullName = "System Admin",
+            FullName = "Sistem Yöneticisi",
             Email = "admin@spika.com",
             Role = UserRole.Admin,
             CreatedAt = DateTime.UtcNow
         };
         adminUser.PasswordHash = passwordHasher.HashPassword(adminUser, "Admin123*");
 
-        var managerUser = new User
+        // Her okulun kendi yetkilisi vardır; panel yetkilinin tek okulunu gösterir
+        User Manager(string fullName, string email)
         {
-            Id = Guid.NewGuid(),
-            FullName = "Dilara Savaşkan (School Manager)",
-            Email = "manager@ankaraokul.edu.tr",
-            Role = UserRole.SchoolManager,
-            CreatedAt = DateTime.UtcNow
-        };
-        managerUser.PasswordHash = passwordHasher.HashPassword(managerUser, "Manager123*");
+            var manager = new User
+            {
+                Id = Guid.NewGuid(),
+                FullName = fullName,
+                Email = email,
+                Role = UserRole.SchoolManager,
+                CreatedAt = DateTime.UtcNow
+            };
+            manager.PasswordHash = passwordHasher.HashPassword(manager, "Manager123*");
+            return manager;
+        }
+
+        var kozakliManager = Manager("Dilara Savaşkan", "kozakli@spika.com");
+        var cukurcaManager = Manager("Emre Yıldız", "cukurca@spika.com");
+        var malazgirtManager = Manager("Zeynep Arslan", "malazgirt@spika.com");
+        var dogubayazitManager = Manager("Berna Boler", "dogubayazit@spika.com");
+        var patnosManager = Manager("Murat Kaya", "patnos@spika.com");
 
         var donorUser = new User
         {
             Id = Guid.NewGuid(),
-            FullName = "Melisa Baş (Donor)",
+            FullName = "Melisa Baş",
             Email = "donor@spika.com",
             Role = UserRole.Donor,
             CreatedAt = DateTime.UtcNow
@@ -48,112 +59,152 @@ public static class DbInitializer
         var mentorUser = new User
         {
             Id = Guid.NewGuid(),
-            FullName = "Tuğba Çakar (Mentor)",
+            FullName = "Tuğba Çakar",
             Email = "mentor@gmail.com",
             Role = UserRole.Mentor,
             CreatedAt = DateTime.UtcNow
         };
         mentorUser.PasswordHash = passwordHasher.HashPassword(mentorUser, "Mentor123*");
 
-        context.Users.AddRange(adminUser, managerUser, donorUser, mentorUser);
+        // Demo için admin onayı bekleyen mentor
+        var pendingMentorUser = new User
+        {
+            Id = Guid.NewGuid(),
+            FullName = "Can Demir",
+            Email = "can.mentor@gmail.com",
+            Role = UserRole.Mentor,
+            CreatedAt = DateTime.UtcNow
+        };
+        pendingMentorUser.PasswordHash = passwordHasher.HashPassword(pendingMentorUser, "Mentor123*");
+
+        context.Users.AddRange(adminUser, kozakliManager, cukurcaManager, malazgirtManager, dogubayazitManager,
+            patnosManager, donorUser, mentorUser, pendingMentorUser);
 
         var mentorProfile = new Mentor
         {
             Id = Guid.NewGuid(),
             UserId = mentorUser.Id,
-            Expertise = "Mathematics",
-            GradeLevels = "Primary, Secondary",
+            Expertise = "Matematik",
+            GradeLevels = "İlkokul, Ortaokul",
             IsVerified = true,
             TotalHours = 15,
             CreatedAt = DateTime.UtcNow
         };
-        context.Mentors.Add(mentorProfile);
+        var pendingMentorProfile = new Mentor
+        {
+            Id = Guid.NewGuid(),
+            UserId = pendingMentorUser.Id,
+            Expertise = "Fen Bilimleri",
+            GradeLevels = "Ortaokul",
+            IsVerified = false,
+            TotalHours = 0,
+            CreatedAt = DateTime.UtcNow
+        };
+        context.Mentors.AddRange(mentorProfile, pendingMentorProfile);
 
         var warehouse = new Warehouse
         {
             Id = Guid.NewGuid(),
-            Name = "Ankara Central Logistics Warehouse",
-            Province = "Ankara",
-            Latitude = 39.9334,
-            Longitude = 32.8597,
+            Name = "Van Merkez Lojistik Deposu",
+            Province = "Van",
+            Latitude = 38.4942,
+            Longitude = 43.3800,
             CreatedAt = DateTime.UtcNow
         };
         context.Warehouses.Add(warehouse);
 
-        var schoolVan = new School
+        // Nevşehir'in turizm bölgesi dışında kalan kırsal ilçesindeki köy okulu (örnek veri)
+        var schoolNevsehir = new School
         {
             Id = Guid.NewGuid(),
-            Name = "Yüzüncü Yıl Primary School",
+            Name = "Kozaklı Köy İlkokulu",
             Type = SchoolType.Primary,
-            StudentCount = 110,
-            Province = "Van",
-            Distirict = "İpekyolu",
-            Latitude = 39.9208,
-            Longitude = 32.8541,
+            StudentCount = 48,
+            Province = "Nevşehir",
+            District = "Kozaklı",
+            Latitude = 39.2181,
+            Longitude = 34.8481,
             IsVerified = true,
             IsDigitallyReady = false,
-            ManagerId = managerUser.Id,
+            ManagerId = kozakliManager.Id,
             CreatedAt = DateTime.UtcNow
         };
 
         var schoolHakkari = new School
         {
             Id = Guid.NewGuid(),
-            Name = "Çukarda Atatürk Secondary School",
+            Name = "Çukurca Atatürk Ortaokulu",
             Type = SchoolType.Secondary,
             StudentCount = 210,
             Province = "Hakkari",
-            Distirict = "Çukurca",
+            District = "Çukurca",
             Latitude = 37.2568,
             Longitude = 43.6127,
             IsVerified = true,
             IsDigitallyReady = true,
-            ManagerId = managerUser.Id,
+            ManagerId = cukurcaManager.Id,
             CreatedAt = DateTime.UtcNow
         };
 
         var schoolMus = new School
         {
             Id = Guid.NewGuid(),
-            Name = "Malazgirt High School",
+            Name = "Malazgirt Lisesi",
             Type = SchoolType.High,
             StudentCount = 75,
             Province = "Muş",
-            Distirict = "Malazgirt",
+            District = "Malazgirt",
             Latitude = 39.1444,
             Longitude = 42.5461,
             IsVerified = true,
             IsDigitallyReady = false,
-            ManagerId = managerUser.Id,
+            ManagerId = malazgirtManager.Id,
             CreatedAt = DateTime.UtcNow
         };
 
         var schoolAgri = new School
         {
             Id = Guid.NewGuid(),
-            Name = "Doğubayazıt Primary School",
+            Name = "Doğubayazıt İlkokulu",
             Type = SchoolType.Primary,
             StudentCount = 180,
             Province = "Ağrı",
-            Distirict = "Doğubayazıt",
+            District = "Doğubayazıt",
             Latitude = 39.5471,
             Longitude = 44.0855,
             IsVerified = true,
             IsDigitallyReady = true,
-            ManagerId = managerUser.Id,
+            ManagerId = dogubayazitManager.Id,
             CreatedAt = DateTime.UtcNow
         };
 
-        context.Schools.AddRange(schoolVan, schoolHakkari, schoolMus, schoolAgri);
+        // Demo için admin onayı bekleyen okul
+        var schoolPending = new School
+        {
+            Id = Guid.NewGuid(),
+            Name = "Güneşli Anaokulu",
+            Type = SchoolType.Kindergarten,
+            StudentCount = 42,
+            Province = "Ağrı",
+            District = "Patnos",
+            Latitude = 39.2339,
+            Longitude = 42.8628,
+            IsVerified = false,
+            IsDigitallyReady = false,
+            ManagerId = patnosManager.Id,
+            CreatedAt = DateTime.UtcNow
+        };
+
+        context.Schools.AddRange(schoolNevsehir, schoolHakkari, schoolMus, schoolAgri, schoolPending);
 
         var needs = new List<Need>
         {
             new()
             {
                 Id = Guid.NewGuid(),
-                SchoolId = schoolVan.Id,
+                SchoolId = schoolNevsehir.Id,
                 Category = NeedCategory.Books,
-                ItemName = "Short story and novel set (secondary school)",
+                ItemName = "Hikâye ve roman seti",
                 Quantity = 50,
                 FulfilledQuantity = 10,
                 ReservedQuantity = 5,
@@ -161,7 +212,7 @@ public static class DbInitializer
                 OnlyNewOrLightlyUsed = true,
                 NoSmallParts = false,
                 CleanAndComplete = true,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow.AddDays(-45)
             },
 
             new()
@@ -177,7 +228,7 @@ public static class DbInitializer
                 OnlyNewOrLightlyUsed = false,
                 NoSmallParts = false,
                 CleanAndComplete = true,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow.AddDays(-12)
             },
 
             new()
@@ -185,7 +236,7 @@ public static class DbInitializer
                 Id = Guid.NewGuid(),
                 SchoolId = schoolMus.Id,
                 Category = NeedCategory.Stationery,
-                ItemName = "Pencil Set",
+                ItemName = "Kalem seti",
                 Quantity = 75,
                 FulfilledQuantity = 75,
                 ReservedQuantity = 0,
@@ -193,7 +244,7 @@ public static class DbInitializer
                 OnlyNewOrLightlyUsed = true,
                 NoSmallParts = true,
                 CleanAndComplete = true,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow.AddDays(-30)
             },
 
             new()
@@ -201,7 +252,7 @@ public static class DbInitializer
                 Id = Guid.NewGuid(),
                 SchoolId = schoolAgri.Id,
                 Category = NeedCategory.Clothing,
-                ItemName = "Winter Jacket and Boots Set",
+                ItemName = "Mont ve bot seti",
                 Quantity = 60,
                 FulfilledQuantity = 20,
                 ReservedQuantity = 10,
@@ -209,7 +260,7 @@ public static class DbInitializer
                 OnlyNewOrLightlyUsed = true,
                 NoSmallParts = false,
                 CleanAndComplete = true,
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = DateTime.UtcNow.AddDays(-25)
             }
         };
 

@@ -1,0 +1,84 @@
+<div class="container">
+  <h2>Doğrulama</h2>
+  <p class="muted">Onaylanmayan okullar bağışçılara görünmez.</p>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  <div class="stat-cards">
+    <div class="card stat"><span>Bekleyen okul</span><strong>{{ stats()?.pendingSchools ?? '–' }}</strong></div>
+    <div class="card stat"><span>Doğrulanmış okul</span><strong>{{ stats()?.verifiedSchools ?? '–' }}</strong></div>
+    <div class="card stat"><span>Bekleyen mentor</span><strong>{{ stats()?.pendingMentors ?? '–' }}</strong></div>
+    <div class="card stat"><span>Kayıtlı kullanıcı</span><strong>{{ stats()?.users ?? '–' }}</strong></div>
+  </div>
+
+  <section class="card">
+    <h3>Doğrulama bekleyen okullar</h3>
+    @if (loading()) {
+      <p class="state">Yükleniyor...</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Okul</th><th>İl, ilçe</th><th>Öğrenci</th><th>Başvuran</th><th>Tarih</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (s of pendingSchools(); track s.id) {
+              <tr>
+                <td>{{ s.name }}</td>
+                <td>{{ s.province }}, {{ s.district }}</td>
+                <td>{{ s.studentCount }}</td>
+                <td>{{ s.managerEmail || 'Bilinmiyor' }}</td>
+                <td>{{ s.createdAt | date: 'd MMM y' }}</td>
+                <td class="actions">
+                  <button type="button" class="btn success small-btn" [disabled]="busyId() === s.id" (click)="verify(s.id, true)">Onayla</button>
+                  <button type="button" class="btn danger-outline small-btn" [disabled]="busyId() === s.id" (click)="verify(s.id, false)">Reddet</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6" class="state">Onay bekleyen okul yok.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  <section class="card mentors-section">
+    <h3>Doğrulama bekleyen mentorlar</h3>
+    <p class="muted small">Onaylanan mentor slot açabilir ve okullarla eşleşebilir.</p>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Ad soyad</th><th>E-posta</th><th>Uzmanlık</th><th>Sınıf düzeyi</th><th>Tarih</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (m of pendingMentors(); track m.mentorId) {
+            <tr>
+              <td>{{ m.fullName }}</td>
+              <td>{{ m.email }}</td>
+              <td>{{ m.expertise }}</td>
+              <td>{{ m.gradeLevels }}</td>
+              <td>{{ m.createdAt | date: 'd MMM y' }}</td>
+              <td class="actions">
+                <button type="button" class="btn success small-btn" [disabled]="busyId() === m.mentorId" (click)="verifyMentor(m.mentorId)">Onayla</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="6" class="state">Onay bekleyen mentor yok.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card map-section">
+    <h3>Okul haritası</h3>
+    <div class="legend">
+      <span><i class="dot verified"></i> Doğrulandı</span>
+      <span><i class="dot pending"></i> Onay bekliyor</span>
+    </div>
+    <app-school-map [schools]="allSchools()" />
+  </section>
+</div>

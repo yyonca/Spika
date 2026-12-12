@@ -23,19 +23,56 @@ tests/
 
 Bağımlılık yönü: `Application -> Domain`, `Infrastructure -> Application`, `Api -> Application + Infrastructure`.
 
-### Application modülleri
-`Schools`, `Donations`, `Logistics`, `Mentoring`, `Notifications`, `Reporting` — her biri `Commands`, `Queries`, `Events` alt klasörleriyle.
+### Application özellikleri
+`Spika.Application/Features` altında her modül (`Auth`, `Schools`, `Donations`, `Mentoring`, `Admin`) `Commands` ve `Queries` alt klasörlerine ayrılır; her komut ve sorgu kendi klasöründe doğrulayıcısıyla birlikte durur.
+
+### İhtiyaç puanı
+`Spika.Domain/Services/NeedScoreCalculator` her okul için 0–100 arası açıklanabilir bir puan hesaplar; bağışçı listesi bu puana göre sıralanır:
+
+| Etken | En fazla |
+|---|---|
+| Karşılanmamış ihtiyaç oranı | 50 |
+| Aldığı destek (hiç bağış almayan tam puan) | 25 |
+| Dijital altyapı eksikliği | 15 |
+| Bekleme süresi (60 gün ve üzeri tam puan) | 10 |
 
 ## Teknoloji
 - .NET 10 (LTS)
-- PostgreSQL (PostGIS imajı ile, docker-compose üzerinden)
+- PostgreSQL 16 (docker-compose üzerinden)
+- Angular 22 + Leaflet / OpenStreetMap
 - EF Core + Npgsql
 - MediatR (CQRS) + FluentValidation
 
-## Geliştirme ortamını çalıştırma
-```bash
-docker compose up -d
-dotnet build
-```
+## Çalıştırma
 
-> Bu aşamada yalnızca backend iskeleti ve veritabanı kurulur. Kimlik doğrulama, controller'lar ve frontend (Angular) ayrı adımlarda eklenecektir.
+### Tek komutla (Docker)
+```bash
+docker compose up -d --build
+```
+- Arayüz: http://localhost:8080
+- API / Swagger: http://localhost:5080/swagger (port `API_PORT` ortam değişkeniyle değiştirilebilir)
+
+### Geliştirme
+```bash
+docker compose up -d appdb                      # yalnızca veritabanı
+cd src/Spika.Api && dotnet run --launch-profile http   # API: http://localhost:5199
+cd Spika.Client && npx ng serve                 # Arayüz: http://localhost:4200
+```
+Arayüz `/api` isteklerini `proxy.conf.json` ile API'ye yönlendirir.
+
+### Demo hesapları (örnek veri)
+| Rol | E-posta | Parola |
+|---|---|---|
+| Admin | admin@spika.com | Admin123* |
+| Okul yetkilisi (Nevşehir · Kozaklı Köy İlkokulu) | kozakli@spika.com | Manager123* |
+| Okul yetkilisi (Hakkari · Çukurca Atatürk Ortaokulu) | cukurca@spika.com | Manager123* |
+| Okul yetkilisi (Muş · Malazgirt Lisesi) | malazgirt@spika.com | Manager123* |
+| Okul yetkilisi (Ağrı · Doğubayazıt İlkokulu) | dogubayazit@spika.com | Manager123* |
+| Okul yetkilisi (Ağrı · Güneşli Anaokulu, onay bekliyor) | patnos@spika.com | Manager123* |
+| Bağışçı | donor@spika.com | Donor123* |
+| Mentor | mentor@gmail.com | Mentor123* |
+| Mentor (onay bekliyor) | can.mentor@gmail.com | Mentor123* |
+
+Örnek veri yalnızca boş veritabanına yüklenir. Örnek veri değiştiyse veritabanını sıfırla: `docker compose down -v && docker compose up -d --build`.
+
+Development ortamında giriş sayfası veritabanındaki kullanıcıları listeler ve parolasız hızlı giriş sağlar (`DevController`); diğer ortamlarda bu uçlar 404 döner.

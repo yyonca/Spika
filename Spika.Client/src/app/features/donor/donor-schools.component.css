@@ -1,0 +1,34 @@
+.header { margin-bottom: 1.5rem; }
+.filters { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; margin-bottom: 1.5rem; padding: 1rem 1.25rem; }
+.filters .field { margin-bottom: 0; min-width: 180px; }
+.filters .grow { flex: 1; }
+.count { padding-bottom: 0.75rem; }
+.school-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+.school-card { display: flex; flex-direction: column; gap: 0.25rem; }
+.card-head { display: flex; justify-content: space-between; gap: 0.75rem; align-items: flex-start; }
+.card-head h3 { margin: 0; }
+.type-tag { font-size: 0.75rem; color: var(--color-muted); border: 1px solid #e2e8f0; border-radius: 999px; padding: 0.1rem 0.5rem; white-space: nowrap; }
+.school-card .badge { width: fit-content; margin-top: 0.5rem; }
+
+@media (max-width: 768px) {
+  .filters .field { min-width: 100%; }
+}
+
+a.school-card { color: inherit; text-decoration: none; transition: box-shadow 0.15s, border-color 0.15s; border: 1px solid transparent; }
+a.school-card:hover, a.school-card:focus-visible { border-color: var(--color-primary); box-shadow: 0 4px 12px rgba(31, 95, 173, 0.15); }
+.donate-link { margin-top: 0.75rem; color: var(--color-primary); font-weight: 600; }
+.my-donations { margin-top: 2.5rem; }
+.donation { margin-bottom: 0.75rem; padding: 1rem 1.25rem; }
+.donation p { margin: 0.25rem 0 0; }
+.donation-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.package { font-family: var(--font-heading); font-weight: 700; letter-spacing: 0.03em; }
+
+.map-section { margin-bottom: 1.5rem; padding: 1rem; }
+.score { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 0.75rem; align-items: center; margin-top: 0.75rem; }
+.score-value { grid-row: span 2; font-family: var(--font-heading); font-size: 1.75rem; font-weight: 700; color: var(--color-accent); line-height: 1; }
+.score-label { font-size: 0.8rem; color: var(--color-muted); }
+.score-bar { display: block; height: 6px; background: #fde7d6; border-radius: 999px; overflow: hidden; }
+.score-bar span { display: block; height: 100%; background: var(--color-accent); }
+.reasons { list-style: none; margin: 0.5rem 0 0; padding: 0; font-size: 0.85rem; }
+.reasons li { padding: 0.1rem 0; }
+.reasons li::before { content: '• '; color: var(--color-accent); }

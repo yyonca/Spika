@@ -1,0 +1,86 @@
+<div class="container">
+  <header class="header">
+    <h2>İhtiyaç bekleyen okullar</h2>
+    <p class="muted">Açık ihtiyacı olan doğrulanmış okullar, ihtiyaç puanı en yüksekten başlayarak sıralı.</p>
+  </header>
+
+  <div class="card filters">
+    <div class="field">
+      <label for="province">İl</label>
+      <input id="province" type="text" [(ngModel)]="province" placeholder="Tüm iller" class="control" (input)="loadSchools()" />
+    </div>
+    <div class="field">
+      <label for="type">Okul türü</label>
+      <select id="type" [(ngModel)]="type" class="control" (ngModelChange)="loadSchools()">
+        <option [ngValue]="null">Tümü</option>
+        @for (t of schoolTypes; track t.value) {
+          <option [ngValue]="t.value">{{ t.label }}</option>
+        }
+      </select>
+    </div>
+    <div class="field grow">
+      <label for="search">Ara</label>
+      <input id="search" type="text" [(ngModel)]="search" placeholder="Okul adı" class="control" (input)="loadSchools()" />
+    </div>
+    <span class="count muted small">{{ schools().length }} okul gösteriliyor</span>
+  </div>
+
+  @if (loading() && !schools().length) {
+    <p class="state">Yükleniyor...</p>
+  } @else if (error()) {
+    <div class="state error">
+      <p>{{ error() }}</p>
+      <button type="button" class="btn secondary" (click)="loadSchools()">Tekrar dene</button>
+    </div>
+  } @else {
+    <section class="card map-section" aria-label="Okul haritası">
+      <app-school-map [schools]="schools()" />
+    </section>
+
+    <div class="school-grid">
+      @for (school of schools(); track school.id) {
+        <a class="card school-card" [routerLink]="['/bagisci/okullar', school.id]" [attr.aria-label]="school.name + ' okuluna bağış yap'">
+          <div class="card-head">
+            <h3>{{ school.name }}</h3>
+            <span class="type-tag">{{ typeLabel(school.type) }}</span>
+          </div>
+          <p class="muted small">{{ school.province }}, {{ school.district }} · {{ school.studentCount }} öğrenci</p>
+          <div class="score" [attr.aria-label]="'İhtiyaç puanı 100 üzerinden ' + school.needScore">
+            <span class="score-value">{{ school.needScore }}</span>
+            <span class="score-label">İhtiyaç puanı</span>
+            <span class="score-bar" aria-hidden="true"><span [style.width.%]="school.needScore"></span></span>
+          </div>
+          <ul class="reasons">
+            @for (f of topFactors(school.scoreFactors); track f.name) {
+              <li>{{ f.explanation }} <span class="muted">(+{{ f.points }})</span></li>
+            }
+          </ul>
+          <span class="badge status-Open">Açık ihtiyaç: {{ school.openNeedsCount }}</span>
+          <span class="donate-link">Bağış yap →</span>
+        </a>
+      } @empty {
+        <p class="state">Filtrelere uyan, açık ihtiyacı olan okul bulunmuyor.</p>
+      }
+    </div>
+  }
+
+  <section class="my-donations">
+    <h3>Bağışlarım</h3>
+    @for (d of donations(); track d.id) {
+      <article class="card donation">
+        <div class="donation-head">
+          <span class="package">{{ d.packageCode }}</span>
+          <span class="badge status-Open">{{ statusLabels[d.status] || d.status }}</span>
+        </div>
+        <p class="muted small">{{ d.schoolName }}, {{ d.schoolProvince }} · {{ d.createdAt | date: 'd MMM y' }} · {{ deliveryLabel(d.deliveryMethod) }}@if (d.isAnonymous) { · Anonim }</p>
+        <p class="small">
+          @for (item of d.items; track $index) {
+            {{ item.quantity }} × {{ item.itemName }} ({{ conditionLabel(item.condition) }})@if (!$last) {, }
+          }
+        </p>
+      </article>
+    } @empty {
+      <p class="muted small">Henüz bağışın yok. Bir okul kartına tıklayarak ilk bağışını yapabilirsin.</p>
+    }
+  </section>
+</div>

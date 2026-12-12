@@ -1,0 +1,64 @@
+h2 { margin-top: 0.75rem; }
+.block { margin-top: 1.5rem; }
+.small { font-size: 0.85rem; }
+
+/* Önizleme: soluk görünür, tıklanmaz */
+.preview { opacity: 0.75; user-select: none; cursor: default; }
+
+.search { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.search input {
+  flex: 1 1 220px;
+  min-height: var(--touch);
+  padding: 0 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: #f8fafc;
+}
+
+.package-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+.code { font-family: ui-monospace, monospace; font-size: 1.3rem; font-weight: 700; letter-spacing: 0.05em; }
+
+.stepper {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  position: relative;
+}
+.stepper::before {
+  content: '';
+  position: absolute;
+  top: 16px;
+  left: 10%;
+  right: 10%;
+  border-top: 2px dashed var(--color-border);
+}
+.step { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.3rem; position: relative; padding: 0 0.25rem; }
+.dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  color: var(--color-muted);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.label { font-weight: 600; font-size: 0.85rem; }
+.hint { font-size: 0.75rem; }
+
+.details { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; border-top: 1px solid #f1f5f9; padding-top: 1rem; }
+.details > div { display: flex; flex-direction: column; gap: 0.35rem; }
+.placeholder { height: 0.9rem; width: 70%; border-radius: 4px; background: #e2e8f0; }
+.empty { text-align: center; padding: 1.5rem; font-style: italic; }
+
+/* Dar ekranda adımlar alt alta dizilir */
+@media (max-width: 640px) {
+  .stepper { grid-template-columns: 1fr; gap: 0.75rem; }
+  .stepper::before { top: 16px; bottom: 16px; left: 15px; right: auto; border-top: none; border-left: 2px dashed var(--color-border); }
+  .step { flex-direction: row; text-align: left; gap: 0.6rem; flex-wrap: wrap; padding: 0; }
+  .hint { flex-basis: 100%; padding-left: 42px; margin-top: -0.4rem; }
+}

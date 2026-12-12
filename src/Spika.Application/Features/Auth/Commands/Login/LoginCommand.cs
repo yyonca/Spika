@@ -23,10 +23,12 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse>
 
     public async Task<AuthResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Request.Email, cancellationToken);
+        // E-posta büyük/küçük harf ve boşluktan bağımsız eşleşir
+        var email = request.Request.Email.Trim().ToLowerInvariant();
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
         if (user == null)
         {
-            throw new AuthenticationException("Invalid credentials.");
+            throw new AuthenticationException("E-posta veya parola hatalı.");
         }
 
         var passwordHasher = new PasswordHasher<User>();
@@ -34,7 +36,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse>
 
         if (result == PasswordVerificationResult.Failed)
         {
-            throw new AuthenticationException("Invalid credentials.");
+            throw new AuthenticationException("E-posta veya parola hatalı.");
         }
 
         var token = _jwtTokenGenerator.GenerateToken(user);

@@ -1,0 +1,52 @@
+<div class="container">
+  <!-- Yalnızca önizleme: tıklanmaz, klavyeyle odaklanmaz -->
+  <div class="preview" inert aria-label="Önizleme, henüz kullanılamıyor">
+    <div class="stats">
+      @for (stat of stats; track stat.label) {
+        <div class="card stat">
+          <span class="muted">{{ stat.label }}</span>
+          <strong>{{ stat.value }}</strong>
+        </div>
+      }
+    </div>
+
+    <section class="card block">
+      <div class="calendar-head">
+        <div>
+          <h3>Bu hafta</h3>
+          <div class="legend">
+            @for (item of legend; track item.cls) {
+              <span class="legend-item"><span class="swatch" [class]="item.cls"></span>{{ item.label }}</span>
+            }
+          </div>
+        </div>
+        <button type="button" class="btn small-btn" disabled>+ Slot aç</button>
+      </div>
+
+      <div class="calendar-wrap">
+        <div class="calendar" [style.grid-template-columns]="'64px repeat(' + days.length + ', minmax(96px, 1fr))'">
+          <div class="corner"></div>
+          @for (day of days; track day) {
+            <div class="day">{{ day }}</div>
+          }
+          @for (hour of hours; track hour) {
+            <div class="hour">{{ hour }}</div>
+            @for (day of days; track day) {
+              <div class="cell"></div>
+            }
+          }
+        </div>
+      </div>
+      <p class="muted small empty">Henüz açık slot yok</p>
+    </section>
+
+    <section class="card block">
+      <h3>Profilim</h3>
+      <div class="profile">
+        <div><span class="muted">Uzmanlık alanı</span><span class="placeholder"></span></div>
+        <div><span class="muted">Sınıf düzeyi</span><span class="placeholder"></span></div>
+        <div><span class="muted">Onay durumu</span><span class="badge pending">Admin onayı</span></div>
+      </div>
+    </section>
+  </div>
+</div>

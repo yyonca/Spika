@@ -1,0 +1,27 @@
+<div class="container">
+  <section class="card">
+    <span class="badge pending">Yakında</span>
+    <h2>Lojistik</h2>
+    <p class="muted">
+      Bağışlar depoda toplanıp kontrol edildikten sonra rotalarla okullara ulaştırılacak.
+      Bu sayfa şu an yalnızca şemayı gösterir; veriler bir sonraki sürümde bağlanacak.
+    </p>
+
+    <h3>Bağış durum akışı</h3>
+    <ol class="flow">
+      @for (step of flow; track step; let last = $last) {
+        <li class="step">{{ step }}</li>
+        @if (!last) {
+          <li class="arrow" aria-hidden="true">→</li>
+        }
+      }
+    </ol>
+    <p class="muted small">Akış dışına çıkış:
+      @for (exit of exits; track exit) {
+        <span class="badge exit">{{ exit }}</span>
+      }
+    </p>
+  </section>
+
+  <app-schema-preview [tables]="tables" />
+</div>

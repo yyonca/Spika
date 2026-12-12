@@ -1,0 +1,23 @@
+@if (authService.currentUser(); as user) {
+  <nav class="topbar">
+    <app-logo class="brand" />
+    @if ((navLinks[user.role] ?? []).length > 1) {
+      <div class="nav">
+        @for (link of navLinks[user.role]; track link.path) {
+          <a [routerLink]="link.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+            {{ link.label }}
+            @if (link.soon) {
+              <span class="soon-dot" title="Yakında">•</span>
+            }
+          </a>
+        }
+      </div>
+    }
+    <div class="user">
+      <span class="user-name">{{ user.fullName }}</span>
+      <span class="user-role">{{ roleLabels[user.role] || user.role }}</span>
+      <button type="button" class="logout-btn" (click)="logout()">Çıkış yap</button>
+    </div>
+  </nav>
+}
+<router-outlet />

@@ -1,0 +1,64 @@
+<div class="container">
+  <section class="card">
+    <span class="badge pending">Yakında</span>
+    <h2>Kargo takibi</h2>
+    <p class="muted">
+      Bağışını oluşturduğunda aldığın paket koduyla kargonun depoya ulaşmasını, kontrol edilmesini ve okula teslim
+      edilmesini adım adım izleyebileceksin. Bu panel şu an yalnızca görünümü gösterir.
+    </p>
+  </section>
+
+  <!-- Aşağısı yalnızca önizleme: tıklanmaz, klavyeyle odaklanmaz -->
+  <div class="preview" inert aria-label="Önizleme, henüz kullanılamıyor">
+    <section class="card block">
+      <h3>Paket sorgula</h3>
+      <div class="search">
+        <input type="text" placeholder="Paket kodu, örn. K-2026-A1B2" disabled />
+        <button type="button" class="btn small-btn" disabled>Takip et</button>
+      </div>
+    </section>
+
+    <section class="card block">
+      <div class="package-head">
+        <div>
+          <span class="muted small">Paket kodu</span>
+          <div class="code">K-2026-····</div>
+        </div>
+        <span class="badge status-Open">Durum bekleniyor</span>
+      </div>
+
+      <ol class="stepper">
+        @for (step of steps; track step.label; let i = $index) {
+          <li class="step">
+            <span class="dot">{{ i + 1 }}</span>
+            <span class="label">{{ step.label }}</span>
+            <span class="hint muted">{{ step.hint }}</span>
+          </li>
+        }
+      </ol>
+
+      <div class="details">
+        @for (d of details; track d) {
+          <div>
+            <span class="muted small">{{ d }}</span>
+            <span class="placeholder"></span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="card block">
+      <h3>Kargo hareketleri</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>Tarih</th><th>Durum</th><th>Konum</th><th>Açıklama</th></tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="4" class="empty muted">Henüz hareket yok</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>

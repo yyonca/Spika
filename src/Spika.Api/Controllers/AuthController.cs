@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Spika.Application.DTOs;
 using Spika.Application.Features.Auth.Commands.Login;
 using Spika.Application.Features.Auth.Commands.Register;
+using Spika.Application.Features.Auth.Commands.RegisterMentor;
+using Spika.Application.Features.Auth.Commands.RegisterSchoolManager;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -26,6 +28,20 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<AuthResponse>> Login([FromBody] LoginRequest request)
     {
         var response = await _mediator.Send(new LoginCommand(request));
+        return Ok(response);
+    }
+
+    [HttpPost("register-school")]
+    public async Task<ActionResult<AuthResponse>> RegisterSchoolManager([FromBody] RegisterSchoolManagerCommand command)
+    {
+        var response = await _mediator.Send(command);
+        return Ok(response);
+    }
+
+    [HttpPost("register-mentor")]
+    public async Task<ActionResult<AuthResponse>> RegisterMentor([FromBody] RegisterMentorCommand command)
+    {
+        var response = await _mediator.Send(command);
         return Ok(response);
     }
 }

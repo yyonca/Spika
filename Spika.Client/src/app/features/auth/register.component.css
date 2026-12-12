@@ -1,0 +1,16 @@
+.auth-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #F4F6F8; padding: 2rem 0; }
+.auth-card { background: white; padding: 2rem; border-radius: 12px; width: 100%; max-width: 500px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+.role-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+.role-tabs button { flex: 1; padding: 0.6rem; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; cursor: pointer; font-weight: 500; }
+.role-tabs button.active { background: #1F5FAD; color: white; border-color: #1F5FAD; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; margin-bottom: 0.25rem; font-size: 0.85rem; font-weight: 600; color: #475569; }
+.control { width: 100%; padding: 0.6rem; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+.row { display: flex; gap: 1rem; }
+.role-box { background: #f8fafc; padding: 1rem; border-radius: 6px; border-left: 4px solid #1F5FAD; margin-bottom: 1rem; }
+.role-box h3 { font-size: 1rem; margin-bottom: 0.75rem; color: #1e293b; }
+.submit-btn { width: 100%; padding: 0.75rem; background: #1F5FAD; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+.submit-btn:disabled { background: #94a3b8; }
+.switch-link { text-align: center; margin-top: 1rem; font-size: 0.9rem; }.hint { font-size: 0.8rem; color: #64748b; margin: -0.25rem 0 0.75rem; }
+.role-tabs button { min-height: 44px; }
+.submit-btn { min-height: 44px; }
