@@ -28,6 +28,7 @@ services:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      JwtSettings__Secret: ${JWT_SECRET:?JWT_SECRET .env dosyasinda tanimlanmali (bkz. .env.example)}
       ConnectionStrings__DefaultConnection: "Host=appdb;Port=5432;Database=${POSTGRES_DB:-spika};Username=${POSTGRES_USER:-spika};Password=${POSTGRES_PASSWORD:-spika}"
     ports:
       # 5000 macOS'ta AirPlay alıcısına ayrılmış; bu yüzden varsayılan 5080

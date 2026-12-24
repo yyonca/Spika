@@ -58,6 +58,15 @@ builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequir
 
 // JWT Settings & Service
 var jwtSettings = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()!;
+
+// İmza anahtarı repoda tutulmaz: yerelde user-secrets, Docker'da .env içindeki JWT_SECRET ile verilir
+if (string.IsNullOrWhiteSpace(jwtSettings.Secret) || Encoding.UTF8.GetByteCount(jwtSettings.Secret) < 32)
+{
+    throw new InvalidOperationException(
+        "JwtSettings:Secret tanımlı değil ya da 32 bayttan kısa. Yerelde: " +
+        "dotnet user-secrets set \"JwtSettings:Secret\" \"<en az 32 karakter>\" --project src/Spika.Api; " +
+        "Docker'da: .env dosyasına JWT_SECRET=<en az 32 karakter> ekleyin.");
+}
 builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection(JwtSettings.SectionName));
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
