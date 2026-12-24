@@ -45,6 +45,15 @@ Bağımlılık yönü: `Application -> Domain`, `Infrastructure -> Application`,
 
 ## Çalıştırma
 
+### JWT imza anahtarı
+Anahtar repoda tutulmaz; ilk çalıştırmadan önce bir kez ayarlanır (en az 32 karakter):
+```bash
+cp .env.example .env
+echo "JWT_SECRET=$(openssl rand -base64 48)" >> .env          # Docker için
+dotnet user-secrets set "JwtSettings:Secret" "$(openssl rand -base64 48)" --project src/Spika.Api   # dotnet run için
+```
+Anahtar tanımlı değilse `docker compose` başlamaz, API de açılışta neyin eksik olduğunu söyleyen bir hatayla durur.
+
 ### Tek komutla (Docker)
 ```bash
 docker compose up -d --build
