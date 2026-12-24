@@ -1,0 +1,5 @@
+.block { margin-top: 1.5rem; }
+.link-edit { display: flex; gap: 0.4rem; min-width: 280px; }
+.link-edit .control { flex: 1; }
+.stars { color: #d97706; letter-spacing: 1px; white-space: nowrap; }
+td .form-error { margin: 0.35rem 0 0; }

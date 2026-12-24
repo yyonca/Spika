@@ -6,7 +6,7 @@ using Spika.Domain.Entities;
 
 namespace Spika.Application.Features.Mentoring.Commands.CreateSlot;
 
-// Mentor müsait olduğu bir zaman aralığını (slot) açar; okullar sonraki sürümde bu slotları rezerve eder
+// Mentor müsait olduğu bir zaman aralığını (slot) açar; doğrulanmış okullar bu slotları rezerve eder
 public record CreateSlotCommand(
     Guid UserId,
     DateTime StartTime,

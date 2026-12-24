@@ -1,52 +1,134 @@
 <div class="container">
-  <!-- Yalnızca önizleme: tıklanmaz, klavyeyle odaklanmaz -->
-  <div class="preview" inert aria-label="Önizleme, henüz kullanılamıyor">
+  @if (loading() && !profile()) {
+    <p class="state">Yükleniyor...</p>
+  } @else if (loadError()) {
+    <div class="state error">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="btn secondary" (click)="load()">Tekrar dene</button>
+    </div>
+  } @else if (profile(); as p) {
+    @if (!p.isVerified) {
+      <div class="card notice">
+        <strong>Profiliniz admin onayı bekliyor.</strong>
+        <span>Onaylandıktan sonra slot açabilir ve okullar sizi görebilir.</span>
+      </div>
+    }
+
     <div class="stats">
-      @for (stat of stats; track stat.label) {
-        <div class="card stat">
-          <span class="muted">{{ stat.label }}</span>
-          <strong>{{ stat.value }}</strong>
-        </div>
-      }
+      <div class="card stat"><span class="muted">Açık slot</span><strong>{{ p.openSlots }}</strong></div>
+      <div class="card stat"><span class="muted">Yaklaşan seans</span><strong>{{ p.upcomingSessions }}</strong></div>
+      <div class="card stat"><span class="muted">Tamamlanan seans</span><strong>{{ p.completedSessions }}</strong></div>
+      <div class="card stat"><span class="muted">Gönüllülük saati</span><strong>{{ p.totalHours }} sa</strong></div>
+      <div class="card stat">
+        <span class="muted">Ortalama puan</span>
+        <strong>{{ p.averageRating !== null ? (p.averageRating | number: '1.1-1') + ' / 5' : '–' }}</strong>
+      </div>
     </div>
 
     <section class="card block">
       <div class="calendar-head">
         <div>
-          <h3>Bu hafta</h3>
+          <h3>{{ weekStart() | date: 'd MMM' }} – {{ weekEnd() | date: 'd MMM y' }}</h3>
           <div class="legend">
             @for (item of legend; track item.cls) {
               <span class="legend-item"><span class="swatch" [class]="item.cls"></span>{{ item.label }}</span>
             }
           </div>
         </div>
-        <button type="button" class="btn small-btn" disabled>+ Slot aç</button>
+        <div class="head-actions">
+          <div class="week-nav">
+            <button type="button" class="btn secondary small-btn" (click)="shiftWeek(-1)" aria-label="Önceki hafta">‹</button>
+            <button type="button" class="btn secondary small-btn" (click)="thisWeek()">Bu hafta</button>
+            <button type="button" class="btn secondary small-btn" (click)="shiftWeek(1)" aria-label="Sonraki hafta">›</button>
+          </div>
+          <button type="button" class="btn small-btn" [disabled]="!p.isVerified" (click)="toggleForm()">
+            {{ showForm() ? 'Formu kapat' : '+ Slot aç' }}
+          </button>
+        </div>
       </div>
 
+      @if (showForm()) {
+        <form class="slot-form" [formGroup]="slotForm" (ngSubmit)="submit()">
+          <div class="field">
+            <label for="slotDate">Tarih</label>
+            <input id="slotDate" type="date" class="control" formControlName="date" [min]="minDate" />
+          </div>
+          <div class="field">
+            <label for="slotStart">Başlangıç</label>
+            <input id="slotStart" type="time" class="control" formControlName="start" step="900" />
+          </div>
+          <div class="field">
+            <label for="slotEnd">Bitiş</label>
+            <input id="slotEnd" type="time" class="control" formControlName="end" step="900" />
+          </div>
+          <button type="submit" class="btn small-btn" [disabled]="slotForm.invalid || saving()">
+            {{ saving() ? 'Açılıyor...' : 'Slotu aç' }}
+          </button>
+        </form>
+        <p class="muted small">Bir slot en fazla 3 saat olabilir. Saatler kendi saat diliminize göredir.</p>
+      }
+      @for (e of formErrors(); track e) {
+        <p class="form-error">{{ e }}</p>
+      }
+      @if (successMessage()) {
+        <p class="form-success">{{ successMessage() }}</p>
+      }
+      @if (actionError()) {
+        <p class="form-error">{{ actionError() }}</p>
+      }
+
       <div class="calendar-wrap">
-        <div class="calendar" [style.grid-template-columns]="'64px repeat(' + days.length + ', minmax(96px, 1fr))'">
-          <div class="corner"></div>
-          @for (day of days; track day) {
-            <div class="day">{{ day }}</div>
-          }
-          @for (hour of hours; track hour) {
-            <div class="hour">{{ hour }}</div>
-            @for (day of days; track day) {
-              <div class="cell"></div>
-            }
+        <div class="calendar">
+          @for (day of days(); track day.date.getTime()) {
+            <div class="day-col" [class.today]="day.isToday">
+              <div class="day">
+                <span>{{ day.date | date: 'EEEE' }}</span>
+                <span class="day-date">{{ day.date | date: 'd MMM' }}</span>
+              </div>
+              <div class="day-slots">
+                @for (slot of day.slots; track slot.id) {
+                  <div class="slot" [class]="'slot ' + slot.status" [title]="statusLabels[slot.status]">
+                    <span class="slot-time">{{ slot.startTime | date: 'HH:mm' }}–{{ slot.endTime | date: 'HH:mm' }}</span>
+                    @if (slot.schoolName) {
+                      <span class="slot-school">{{ slot.schoolName }}</span>
+                    }
+                    @if (slot.topic) {
+                      <span class="slot-topic">{{ slot.topic }}</span>
+                    }
+                    @if (slot.status === 'Open') {
+                      <button type="button" class="slot-delete" [disabled]="deletingId() === slot.id" (click)="deleteSlot(slot)">
+                        {{ deletingId() === slot.id ? 'Siliniyor...' : 'Sil' }}
+                      </button>
+                    } @else if (slot.status === 'Expired') {
+                      <span class="slot-note">Boş geçti</span>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
           }
         </div>
       </div>
-      <p class="muted small empty">Henüz açık slot yok</p>
+      @if (!weekHasSlots()) {
+        <p class="muted small empty">Bu hafta slot yok.</p>
+      }
     </section>
 
     <section class="card block">
       <h3>Profilim</h3>
       <div class="profile">
-        <div><span class="muted">Uzmanlık alanı</span><span class="placeholder"></span></div>
-        <div><span class="muted">Sınıf düzeyi</span><span class="placeholder"></span></div>
-        <div><span class="muted">Onay durumu</span><span class="badge pending">Admin onayı</span></div>
+        <div><span class="muted">Ad soyad</span><span>{{ p.fullName }}</span></div>
+        <div><span class="muted">Uzmanlık alanı</span><span>{{ p.expertise }}</span></div>
+        <div><span class="muted">Sınıf düzeyi</span><span>{{ p.gradeLevels }}</span></div>
+        <div>
+          <span class="muted">Onay durumu</span>
+          @if (p.isVerified) {
+            <span><span class="badge verified">Onaylı</span></span>
+          } @else {
+            <span><span class="badge pending">Admin onayı bekliyor</span></span>
+          }
+        </div>
       </div>
     </section>
-  </div>
+  }
 </div>

@@ -13,5 +13,8 @@ public class Reservation : BaseEntity
     public string Topic { get; set; } = default!;
     public string? MeetingLink { get; set; }
 
+    // Mentor seansı tamamlandı olarak işaretlediğinde dolar; okul ancak bundan sonra değerlendirme yapabilir
+    public DateTime? CompletedAt { get; set; }
+
     public Review? Review { get; set; }
 }

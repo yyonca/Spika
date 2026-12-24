@@ -1,0 +1,8 @@
+.block { margin-top: 1.5rem; }
+.control.topic { min-width: 180px; }
+.stars { color: #d97706; letter-spacing: 1px; white-space: nowrap; }
+.review-cell { min-width: 260px; }
+.review-form { max-width: 360px; }
+.review-form textarea { resize: vertical; }
+.review-actions { display: flex; gap: 0.5rem; }
+td .form-error { margin: 0.35rem 0 0; }

@@ -1,15 +1,14 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
-using Spika.Application.Common.Exceptions;
 using Spika.Application.Common.Interfaces;
+using Spika.Application.DTOs;
+using Spika.Application.Features.Mentoring.Common;
 
 namespace Spika.Application.Features.Mentoring.Queries.GetMySlots;
 
-public record GetMySlotsQuery(Guid UserId) : IRequest<List<SlotDto>>;
+public record GetMySlotsQuery(Guid UserId) : IRequest<List<MentorSlotDto>>;
 
-public record SlotDto(Guid Id, DateTime StartTime, DateTime EndTime, bool IsReserved);
-
-public class GetMySlotsQueryHandler : IRequestHandler<GetMySlotsQuery, List<SlotDto>>
+public class GetMySlotsQueryHandler : IRequestHandler<GetMySlotsQuery, List<MentorSlotDto>>
 {
     private readonly IApplicationDbContext _context;
 
@@ -18,15 +17,23 @@ public class GetMySlotsQueryHandler : IRequestHandler<GetMySlotsQuery, List<Slot
         _context = context;
     }
 
-    public async Task<List<SlotDto>> Handle(GetMySlotsQuery request, CancellationToken cancellationToken)
+    public async Task<List<MentorSlotDto>> Handle(GetMySlotsQuery request, CancellationToken cancellationToken)
     {
-        var mentor = await _context.Mentors.FirstOrDefaultAsync(m => m.UserId == request.UserId, cancellationToken)
-            ?? throw new NotFoundException("Mentor profili bulunamadı.");
+        var mentor = await _context.GetMentorAsync(request.UserId, cancellationToken);
+        var now = DateTime.UtcNow;
 
         return await _context.Slots
             .Where(s => s.MentorId == mentor.Id)
             .OrderBy(s => s.StartTime)
-            .Select(s => new SlotDto(s.Id, s.StartTime, s.EndTime, s.Reservation != null))
+            .Select(s => new MentorSlotDto(
+                s.Id,
+                s.StartTime,
+                s.EndTime,
+                s.Reservation == null
+                    ? (s.StartTime < now ? "Expired" : "Open")
+                    : (s.Reservation.CompletedAt != null ? "Completed" : "Booked"),
+                s.Reservation != null ? s.Reservation.School.Name : null,
+                s.Reservation != null ? s.Reservation.Topic : null))
             .ToListAsync(cancellationToken);
     }
 }

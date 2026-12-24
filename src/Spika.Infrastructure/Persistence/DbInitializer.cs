@@ -266,6 +266,51 @@ public static class DbInitializer
 
         context.Needs.AddRange(needs);
 
+        // Onaylı mentorun önümüzdeki günlerde açık slotları (yerel 10:00 ve 14:00, Türkiye UTC+3)
+        var today = DateTime.UtcNow.Date;
+        var openSlots = new[] { (1, 7), (2, 11), (4, 7), (6, 11) }
+            .Select(x => new Slot
+            {
+                Id = Guid.NewGuid(),
+                MentorId = mentorProfile.Id,
+                StartTime = today.AddDays(x.Item1).AddHours(x.Item2),
+                EndTime = today.AddDays(x.Item1).AddHours(x.Item2 + 1),
+                CreatedAt = DateTime.UtcNow
+            })
+            .ToList();
+        context.Slots.AddRange(openSlots);
+
+        // Kozaklı okuluyla geçen hafta yapılmış, tamamlanmış ve puanlanmış örnek seans
+        var pastSlot = new Slot
+        {
+            Id = Guid.NewGuid(),
+            MentorId = mentorProfile.Id,
+            StartTime = today.AddDays(-7).AddHours(8),
+            EndTime = today.AddDays(-7).AddHours(9),
+            CreatedAt = DateTime.UtcNow.AddDays(-14)
+        };
+        var pastReservation = new Reservation
+        {
+            Id = Guid.NewGuid(),
+            SlotId = pastSlot.Id,
+            SchoolId = schoolNevsehir.Id,
+            Topic = "Kesirler ve ondalık sayılar",
+            MeetingLink = "https://meet.google.com/abc-defg-hij",
+            CompletedAt = pastSlot.EndTime,
+            CreatedAt = DateTime.UtcNow.AddDays(-10)
+        };
+        var pastReview = new Review
+        {
+            Id = Guid.NewGuid(),
+            ReservationId = pastReservation.Id,
+            Rating = 5,
+            Comment = "Öğrencilerimiz çok keyif aldı, kesirleri oyunlarla anlatması harikaydı.",
+            CreatedAt = DateTime.UtcNow.AddDays(-6)
+        };
+        context.Slots.Add(pastSlot);
+        context.Reservations.Add(pastReservation);
+        context.Reviews.Add(pastReview);
+
         await context.SaveChangesAsync();
     }
 }

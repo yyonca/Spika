@@ -30,11 +30,11 @@ export class App {
     ],
     SchoolManager: [
       { path: '/okul/panel', label: 'Okul paneli' },
-      { path: '/okul/mentorluk', label: 'Mentorluk', soon: true }
+      { path: '/okul/mentorluk', label: 'Mentorluk' }
     ],
     Mentor: [
-      { path: '/mentor', label: 'Takvim', soon: true },
-      { path: '/mentor/seanslar', label: 'Seanslarım', soon: true }
+      { path: '/mentor', label: 'Takvim' },
+      { path: '/mentor/seanslar', label: 'Seanslarım' }
     ],
     Donor: [
       { path: '/bagisci/okullar', label: 'Okullar' },

@@ -1,0 +1,92 @@
+<div class="container">
+  @if (loading() && !sessions().length) {
+    <p class="state">Yükleniyor...</p>
+  } @else if (loadError()) {
+    <div class="state error">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="btn secondary" (click)="load()">Tekrar dene</button>
+    </div>
+  } @else {
+    @if (message()) {
+      <p class="form-success">{{ message() }}</p>
+    }
+
+    <section class="card">
+      <h3>Yaklaşan seanslar</h3>
+      @if (upcoming().length) {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Tarih</th><th>Saat</th><th>Okul</th><th>Konu</th><th>Toplantı bağlantısı</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (s of upcoming(); track s.reservationId) {
+                <tr>
+                  <td>{{ s.startTime | date: 'd MMM y, EEE' }}</td>
+                  <td>{{ s.startTime | date: 'HH:mm' }}–{{ s.endTime | date: 'HH:mm' }}</td>
+                  <td>
+                    {{ s.schoolName }}
+                    <div class="muted small">{{ s.district }}, {{ s.province }}</div>
+                  </td>
+                  <td>{{ s.topic }}</td>
+                  <td>
+                    <div class="link-edit">
+                      <input #link type="url" class="control" placeholder="https://meet.google.com/..."
+                             [value]="s.meetingLink ?? ''" (input)="0" maxlength="500" aria-label="Toplantı bağlantısı" />
+                      <button type="button" class="btn secondary small-btn"
+                              [disabled]="busyId() === s.reservationId || !link.value.trim()"
+                              (click)="saveLink(s, link.value)">Kaydet</button>
+                    </div>
+                    @if (errorFor(s); as e) {
+                      <p class="form-error small">{{ e }}</p>
+                    }
+                  </td>
+                  <td>
+                    <button type="button" class="btn success small-btn"
+                            [disabled]="busyId() === s.reservationId || !hasStarted(s)"
+                            [title]="hasStarted(s) ? '' : 'Seans başladıktan sonra işaretlenebilir'"
+                            (click)="complete(s)">Tamamlandı</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted">Rezerve edilmiş yaklaşan seansınız yok. Takvimden slot açtığınızda okullar rezerve edebilir.</p>
+      }
+    </section>
+
+    <section class="card block">
+      <h3>Geçmiş seanslar ve değerlendirmeler</h3>
+      @if (completed().length) {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Tarih</th><th>Okul</th><th>Konu</th><th>Puan</th><th>Yorum</th></tr>
+            </thead>
+            <tbody>
+              @for (s of completed(); track s.reservationId) {
+                <tr>
+                  <td>{{ s.startTime | date: 'd MMM y' }}</td>
+                  <td>{{ s.schoolName }}</td>
+                  <td>{{ s.topic }}</td>
+                  <td>
+                    @if (s.rating !== null) {
+                      <span class="stars" [attr.aria-label]="s.rating + ' / 5'">{{ stars(s.rating) }}</span>
+                    } @else {
+                      <span class="muted small">Bekleniyor</span>
+                    }
+                  </td>
+                  <td>{{ s.comment ?? '–' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted">Henüz tamamlanmış seansınız yok.</p>
+      }
+    </section>
+  }
+</div>
