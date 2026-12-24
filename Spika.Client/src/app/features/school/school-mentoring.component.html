@@ -1,0 +1,175 @@
+<div class="container">
+  @if (loading() && !slots().length && !reservations().length) {
+    <p class="state">Yükleniyor...</p>
+  } @else if (loadError()) {
+    <div class="state error">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="btn secondary" (click)="load()">Tekrar dene</button>
+    </div>
+  } @else {
+    @if (message()) {
+      <p class="form-success">{{ message() }}</p>
+    }
+
+    <section class="card">
+      <h3>Açık mentor slotları</h3>
+      <p class="muted small">Onaylı gönüllü mentorların boş saatleri. Öğrencilerinizle işlemek istediğiniz konuyu yazıp rezerve edin.</p>
+      @if (slots().length) {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Mentor</th><th>Uzmanlık</th><th>Tarih</th><th>Saat</th><th>Konu</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (slot of slots(); track slot.slotId) {
+                <tr>
+                  <td>
+                    {{ slot.mentorName }}
+                    <div class="muted small">
+                      @if (slot.mentorRating !== null) {
+                        <span class="stars">★</span> {{ slot.mentorRating | number: '1.1-1' }}
+                      } @else {
+                        Yeni mentor
+                      }
+                    </div>
+                  </td>
+                  <td>
+                    {{ slot.expertise }}
+                    <div class="muted small">{{ slot.gradeLevels }}</div>
+                  </td>
+                  <td>{{ slot.startTime | date: 'd MMM y, EEE' }}</td>
+                  <td>{{ slot.startTime | date: 'HH:mm' }}–{{ slot.endTime | date: 'HH:mm' }}</td>
+                  <td>
+                    <input type="text" class="control topic" maxlength="200" placeholder="Örn. kesirler"
+                           [(ngModel)]="topics[slot.slotId]" [attr.aria-label]="slot.mentorName + ' seansı için konu'" />
+                    @if (errorFor(slot.slotId); as e) {
+                      <p class="form-error small">{{ e }}</p>
+                    }
+                  </td>
+                  <td>
+                    <button type="button" class="btn small-btn"
+                            [disabled]="busyId() === slot.slotId || !topics[slot.slotId]?.trim()"
+                            (click)="reserve(slot)">
+                      {{ busyId() === slot.slotId ? 'Rezerve ediliyor...' : 'Rezerve et' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted">Şu an açık mentor slotu yok. Daha sonra tekrar bakın.</p>
+      }
+    </section>
+
+    <section class="card block">
+      <h3>Rezervasyonlarım</h3>
+      @if (upcoming().length) {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Tarih</th><th>Mentor</th><th>Konu</th><th>Toplantı bağlantısı</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (r of upcoming(); track r.reservationId) {
+                <tr>
+                  <td>
+                    {{ r.startTime | date: 'd MMM y, EEE' }}
+                    <div class="muted small">{{ r.startTime | date: 'HH:mm' }}–{{ r.endTime | date: 'HH:mm' }}</div>
+                  </td>
+                  <td>
+                    {{ r.mentorName }}
+                    <div class="muted small">{{ r.expertise }}</div>
+                  </td>
+                  <td>{{ r.topic }}</td>
+                  <td>
+                    @if (r.meetingLink) {
+                      <a [href]="r.meetingLink" target="_blank" rel="noopener noreferrer">Toplantıya katıl</a>
+                    } @else {
+                      <span class="muted small">Mentor henüz eklemedi</span>
+                    }
+                  </td>
+                  <td>
+                    @if (canCancel(r)) {
+                      <button type="button" class="btn danger-outline small-btn"
+                              [disabled]="busyId() === r.reservationId" (click)="cancel(r)">İptal et</button>
+                    } @else {
+                      <span class="muted small">Tamamlanması bekleniyor</span>
+                    }
+                    @if (errorFor(r.reservationId); as e) {
+                      <p class="form-error small">{{ e }}</p>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted">Yaklaşan rezervasyonunuz yok.</p>
+      }
+    </section>
+
+    <section class="card block">
+      <h3>Tamamlanan seanslar</h3>
+      @if (completed().length) {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Tarih</th><th>Mentor</th><th>Konu</th><th>Değerlendirme</th></tr>
+            </thead>
+            <tbody>
+              @for (r of completed(); track r.reservationId) {
+                <tr>
+                  <td>{{ r.startTime | date: 'd MMM y' }}</td>
+                  <td>
+                    {{ r.mentorName }}
+                    <div class="muted small">{{ r.expertise }}</div>
+                  </td>
+                  <td>{{ r.topic }}</td>
+                  <td class="review-cell">
+                    @if (r.rating !== null) {
+                      <span class="stars" [attr.aria-label]="r.rating + ' / 5'">{{ stars(r.rating) }}</span>
+                      @if (r.comment) {
+                        <div class="muted small">{{ r.comment }}</div>
+                      }
+                    } @else if (reviewingId() === r.reservationId) {
+                      <form class="review-form" (ngSubmit)="submitReview(r)">
+                        <div class="field">
+                          <label for="rating-{{ r.reservationId }}">Puan</label>
+                          <select id="rating-{{ r.reservationId }}" class="control" name="rating" [(ngModel)]="reviewRating">
+                            @for (n of ratings; track n) {
+                              <option [ngValue]="n">{{ stars(n) }} ({{ n }})</option>
+                            }
+                          </select>
+                        </div>
+                        <div class="field">
+                          <label for="comment-{{ r.reservationId }}">Yorum (isteğe bağlı)</label>
+                          <textarea id="comment-{{ r.reservationId }}" class="control" name="comment" rows="3" maxlength="500"
+                                    [(ngModel)]="reviewComment"></textarea>
+                          <span class="muted small">{{ reviewComment.length }} / 500</span>
+                        </div>
+                        <div class="review-actions">
+                          <button type="submit" class="btn small-btn" [disabled]="busyId() === r.reservationId">Gönder</button>
+                          <button type="button" class="btn secondary small-btn" (click)="cancelReview()">Vazgeç</button>
+                        </div>
+                      </form>
+                    } @else {
+                      <button type="button" class="btn secondary small-btn" (click)="startReview(r)">Değerlendir</button>
+                    }
+                    @if (errorFor(r.reservationId); as e) {
+                      <p class="form-error small">{{ e }}</p>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted">Henüz tamamlanmış seansınız yok.</p>
+      }
+    </section>
+  }
+</div>
