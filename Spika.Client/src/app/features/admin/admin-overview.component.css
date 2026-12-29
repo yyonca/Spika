@@ -1,0 +1,40 @@
+.groups { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin: 1.5rem 0 1rem; }
+.group-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.75rem; }
+.group-head h3 { margin: 0; }
+.group-head a { font-size: 0.85rem; }
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 0.75rem; }
+.kpi strong { display: block; font-family: var(--font-heading); font-size: 1.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 0.8rem; color: var(--color-muted); }
+.kpi.attention strong { color: var(--color-accent); }
+.kpi.danger strong { color: var(--color-danger); }
+
+.progress { display: flex; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-bottom: 0.35rem; }
+.progress.thin { height: 6px; width: 140px; margin-bottom: 0.2rem; }
+.fill.fulfilled { background: var(--color-success); }
+.fill.reserved { background: #86efac; }
+
+.stack { display: flex; height: 10px; border-radius: 999px; overflow: hidden; gap: 2px; background: #e2e8f0; }
+.seg-AwaitingShipment { background: #F59E0B; }
+.seg-Shipped { background: var(--color-primary); }
+.seg-Delivered { background: var(--color-success); }
+.seg-RejectedBySchool { background: var(--color-danger); }
+.seg-Cancelled { background: #94a3b8; }
+.legend { list-style: none; padding: 0; margin: 0.5rem 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.8rem; color: #475569; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 0.35rem; }
+
+.facts { list-style: none; padding: 0; margin: 0; font-size: 0.85rem; color: #475569; display: grid; gap: 0.3rem; }
+.facts .badge { margin-left: 0.5rem; }
+.facts .warn { color: var(--color-accent); }
+
+.users { margin-bottom: 1rem; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.users h3 { margin: 0; }
+.user-split { display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 0.9rem; color: #475569; }
+.user-split strong { color: var(--color-text); font-variant-numeric: tabular-nums; }
+
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.school-name { font-weight: 600; }
+.small { font-size: 0.8rem; }
+
+@media (max-width: 900px) {
+  .groups { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,38 @@
+.summary { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1rem; margin: 1.5rem 0 1rem; }
+.kpi strong { display: block; font-family: var(--font-heading); font-size: 1.6rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.kpi strong small { font-size: 0.9rem; color: var(--color-muted); font-weight: normal; }
+.kpi span { font-size: 0.8rem; color: var(--color-muted); }
+
+.notice { background: #ffedd5; color: var(--color-accent); padding: 0.6rem 0.9rem; border-radius: var(--radius); font-size: 0.9rem; }
+
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.small { font-size: 0.8rem; }
+.warn { color: var(--color-accent); font-weight: 600; }
+.nowrap { white-space: nowrap; }
+
+.row { cursor: pointer; }
+.row:hover, .row.open { background: #f8fafc; }
+.link-btn { background: none; border: none; padding: 0; font: inherit; font-weight: 600; color: var(--color-text); cursor: pointer; text-align: left; }
+.caret { display: inline-block; width: 1rem; color: var(--color-muted); }
+.row .badge { margin-top: 0.25rem; text-decoration: none; }
+
+.detail > td { background: #f8fafc; padding: 0 1rem 1rem 2rem; }
+.sessions { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: var(--color-surface); border: 1px solid #e2e8f0; border-radius: var(--radius); }
+.sessions th, .sessions td { padding: 0.5rem 0.75rem; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+.sessions th { font-size: 0.75rem; color: var(--color-muted); font-weight: 600; }
+.sessions tr:last-child td { border-bottom: none; }
+.stars { color: #d97706; letter-spacing: 1px; }
+.comment { color: #475569; font-style: italic; margin-top: 0.15rem; }
+.empty { margin: 0; padding-top: 0.5rem; }
+
+.badge.state-Upcoming { background: #dbeafe; color: var(--color-primary); }
+.badge.state-AwaitingCompletion { background: #ffedd5; color: var(--color-accent); }
+.badge.state-Completed { background: #e2e8f0; color: #334155; }
+.badge.state-Reviewed { background: #dcfce7; color: var(--color-success); }
+
+@media (max-width: 1000px) {
+  .summary { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 600px) {
+  .summary { grid-template-columns: repeat(2, 1fr); }
+}

@@ -1,40 +1,29 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { SchoolMapComponent } from '../../shared/school-map/school-map.component';
 import { SchoolService } from '../../core/services/school.service';
-import { DonationService } from '../../core/services/donation.service';
 import { getErrorMessages } from '../../core/utils/http-error';
 import {
-  DONATION_STATUS_LABELS,
-  MyDonation,
   NeedScoreFactor,
   SCHOOL_TYPES,
   School,
-  deliveryMethodLabel,
-  itemConditionLabel,
   schoolTypeLabel
 } from '../../core/models/school.models';
 
 @Component({
   selector: 'app-donor-schools',
-  imports: [FormsModule, RouterLink, DatePipe, SchoolMapComponent],
+  imports: [FormsModule, RouterLink, SchoolMapComponent],
   templateUrl: './donor-schools.component.html',
   styleUrls: ['./donor-schools.component.css']
 })
 export class DonorSchoolsComponent implements OnInit {
   private schoolService = inject(SchoolService);
-  private donationService = inject(DonationService);
 
   readonly schoolTypes = SCHOOL_TYPES;
   readonly typeLabel = schoolTypeLabel;
-  readonly statusLabels = DONATION_STATUS_LABELS;
-  readonly deliveryLabel = deliveryMethodLabel;
-  readonly conditionLabel = itemConditionLabel;
 
   schools = signal<School[]>([]);
-  donations = signal<MyDonation[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
   search = '';
@@ -48,10 +37,6 @@ export class DonorSchoolsComponent implements OnInit {
 
   ngOnInit() {
     this.loadSchools();
-    this.donationService.getMine().subscribe({
-      next: data => this.donations.set(data),
-      error: () => this.donations.set([])
-    });
   }
 
   // API yalnızca açık ihtiyacı olan doğrulanmış okulları döner

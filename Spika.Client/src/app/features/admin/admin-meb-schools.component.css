@@ -1,0 +1,27 @@
+.filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin: 1.5rem 0 1rem; }
+.field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 160px; }
+.field.grow { flex: 1; min-width: 220px; }
+.field label { font-size: 0.8rem; color: var(--color-muted); }
+.checks { display: flex; gap: 1rem; font-size: 0.85rem; padding-bottom: 0.55rem; }
+.checks label { display: flex; align-items: center; gap: 0.35rem; cursor: pointer; }
+
+.summary { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+.kpi { padding: 1rem; }
+.kpi strong { display: block; font-family: var(--font-heading); font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 0.78rem; color: var(--color-muted); }
+
+.dim { opacity: 0.6; transition: opacity 0.15s; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.name { font-weight: 600; }
+.name a { color: var(--color-text); text-decoration: none; }
+.name a:hover { color: var(--color-primary); text-decoration: underline; }
+.small { font-size: 0.8rem; }
+
+.pager { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+
+@media (max-width: 1000px) {
+  .summary { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 600px) {
+  .summary { grid-template-columns: repeat(2, 1fr); }
+}

@@ -1,0 +1,9 @@
+il,ilce,sege_sira,sege_skor,okul_adi,tur,kurum_kodu,host,ogretmen,ogrenci,derslik,kutuphane,kitap_sayisi,bt_sinifi,fen_lab,spor_salonu,cok_amacli_salon,yemekhane,isinma,internet,servis,il_merkezi_km,ilce_merkezi_km,lat,lon,adres,kaynak_url,durum,cekilme_tarihi
+Şanlıurfa,Harran,973,-1.447,Örnek Yıldız İlkokulu,İlkokul,9900101,ornekyildiz,4,96,5,,180,,,,,,Soba,Yok,Taşımalı eğitim yok,,14,36.86,39.03,"Örnek Mah. Yıldız Sk. No 1 Harran / Şanlıurfa",,tamam,2026-12-24
+Şanlıurfa,Harran,973,-1.447,Örnek Başak Ortaokulu,Ortaokul,9900102,ornekbasak,9,214,10,1,640,1,,,,,Kalorifer,ADSL,,,6,36.88,39.01,"Örnek Mah. Başak Cd. No 12 Harran / Şanlıurfa",,tamam,2026-12-24
+Şanlıurfa,Harran,973,-1.447,Örnek Çiğdem İlkokulu,İlkokul,9900103,ornekcigdem,2,41,3,,,,,,,,Soba,Uydu İnternet (VSAT),,,22,,,"Örnek Köyü Çiğdem Mevkii No 3 Harran / Şanlıurfa",,tamam,2026-12-24
+Siirt,Pervari,972,-1.345,Örnek Pınar İlkokulu,İlkokul,9900104,ornekpinar,3,58,4,,95,,,,,,Soba,Yok,,,31,37.94,42.55,"Örnek Köyü Pınar Mah. No 7 Pervari / Siirt",,tamam,2026-12-24
+Siirt,Pervari,972,-1.345,Örnek Dağ Ortaokulu,Ortaokul,9900105,ornekdag,6,132,8,1,410,,,,,,Kalorifer,ADSL (1 Mbit),,,9,37.93,42.57,"Örnek Mah. Dağ Sk. No 4 Pervari / Siirt",,tamam,2026-12-24
+Erzurum,Tekman,969,-1.277,Örnek Kar İlkokulu,İlkokul,9900106,ornekkar,5,88,6,,150,,,,,,Soba,Yok,,,18,39.64,41.51,"Örnek Köyü Kar Mah. No 2 Tekman / Erzurum",,tamam,2026-12-24
+Erzurum,Tekman,969,-1.277,Örnek Ova Ortaokulu,Ortaokul,9900107,ornekova,8,176,9,1,520,1,1,,,,Kalorifer,Fiber,,,3,39.65,41.50,"Örnek Mah. Ova Cd. No 9 Tekman / Erzurum",,tamam,2026-12-24
+Erzurum,Tekman,969,-1.277,Örnek Çam İlkokulu,İlkokul,9900108,ornekcam,,,,,,,,,,,,,,,,39.62,41.53,"Örnek Köyü Çam Mevkii Tekman / Erzurum",,fiziki_durum_bos,2026-12-24

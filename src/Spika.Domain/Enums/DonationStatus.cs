@@ -1,13 +1,12 @@
 namespace Spika.Domain.Enums;
 
+// Bağışçı paketi kargoyla doğrudan okulun adresine gönderir; depo yoktur.
+// Ana akış: AwaitingShipment → Shipped → Delivered. Çıkışlar: RejectedBySchool, Cancelled.
 public enum DonationStatus
 {
-    Created,
-    AtWarehouse,
-    Inspected,
-    InTransit,
+    AwaitingShipment,
+    Shipped,
     Delivered,
-    RejectedAtWarehouse,
     RejectedBySchool,
     Cancelled
 }

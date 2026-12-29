@@ -88,6 +88,8 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddHostedService<Spika.Api.BackgroundJobs.StaleDonationCancellationService>();
+
 const string AngularDevCorsPolicy = "AngularDevCors";
 builder.Services.AddCors(options =>
 {
@@ -107,6 +109,12 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
     var context = services.GetRequiredService<AppDbContext>();
     await context.Database.MigrateAsync();
+
+    // MEB okul listesi her açılışta gömülü CSV ile eşitlenir (örnek veriden bağımsız)
+    var mebSync = await MebSchoolRegistrySync.SyncAsync(context, MebSchoolCsvLoader.LoadEmbedded());
+    app.Logger.LogInformation("MEB okul listesi: {Total} okul ({Added} eklendi, {Updated} güncellendi, {Removed} silindi)",
+        mebSync.Total, mebSync.Added, mebSync.Updated, mebSync.Removed);
+
     await DbInitializer.SeedAsync(context);
 }
 

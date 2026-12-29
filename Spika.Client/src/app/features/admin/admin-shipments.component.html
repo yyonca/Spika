@@ -1,0 +1,121 @@
+<div class="container">
+  <header class="page-head">
+    <h2>Kargo izleme</h2>
+    <p class="muted">
+      Bağışçılar paketleri kargoyla doğrudan okullara gönderir. Bu sayfa yalnızca izleme içindir:
+      14 günden uzun bekleyen bağışlar gecikmiş sayılır, 30 gün içinde kargoya verilmeyenler sistem tarafından otomatik iptal edilir.
+    </p>
+  </header>
+
+  @if (loading() && !shipments().length) {
+    <p class="state">Yükleniyor...</p>
+  } @else if (loadError()) {
+    <div class="state error">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="btn secondary" (click)="load()">Tekrar dene</button>
+    </div>
+  } @else {
+    <div class="stats">
+      <div class="card stat" [class.alert]="counts().overdue > 0"><span class="muted">Gecikmiş</span><strong>{{ counts().overdue }}</strong></div>
+      <div class="card stat"><span class="muted">Kargo bekleniyor</span><strong>{{ counts().awaiting }}</strong></div>
+      <div class="card stat"><span class="muted">Kargoda</span><strong>{{ counts().shipped }}</strong></div>
+      <div class="card stat"><span class="muted">Teslim edildi</span><strong>{{ counts().delivered }}</strong></div>
+      <div class="card stat"><span class="muted">Kontrol edilmemiş numara</span><strong>{{ counts().unchecked }}</strong></div>
+    </div>
+
+    <section class="card block">
+      <div class="toolbar">
+        <div class="tabs" role="tablist" aria-label="Filtre">
+          <button type="button" role="tab" [attr.aria-selected]="filter() === 'active'" [class.on]="filter() === 'active'" (click)="filter.set('active')">Devam eden ({{ counts().active }})</button>
+          <button type="button" role="tab" [attr.aria-selected]="filter() === 'overdue'" [class.on]="filter() === 'overdue'" (click)="filter.set('overdue')">Gecikmiş ({{ counts().overdue }})</button>
+          <button type="button" role="tab" [attr.aria-selected]="filter() === 'all'" [class.on]="filter() === 'all'" (click)="filter.set('all')">Tümü ({{ counts().all }})</button>
+        </div>
+        <button type="button" class="btn secondary small-btn" (click)="load()" [disabled]="loading()">Yenile</button>
+      </div>
+
+      @if (actionError()) {
+        <p class="form-error">{{ actionError() }}</p>
+      }
+
+      @if (visible().length) {
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Paket</th><th>Okul</th><th>Bağışçı</th><th>Durum</th><th>Bekleme</th><th>Kargo</th><th>Numara kontrolü</th></tr>
+            </thead>
+            <tbody>
+              @for (s of visible(); track s.id) {
+                <tr [class.overdue-row]="s.isOverdue">
+                  <td>
+                    <button type="button" class="link-btn mono" (click)="toggle(s.id)" [attr.aria-expanded]="expanded() === s.id">
+                      {{ s.packageCode }}
+                    </button>
+                    <div class="muted small">{{ s.itemCount }} ürün · {{ s.createdAt | date: 'd MMM y' }}</div>
+                  </td>
+                  <td>{{ s.schoolName }}<div class="muted small">{{ s.schoolProvince }}</div></td>
+                  <td>{{ s.donorName }}@if (s.isAnonymous) { <div class="muted small">Okula anonim</div> }</td>
+                  <td><span class="badge" [class]="'badge status-' + s.status">{{ statusLabel(s.status) }}</span></td>
+                  <td>
+                    {{ s.daysWaiting }} gün
+                    @if (s.isOverdue) { <span class="badge overdue">Gecikmiş</span> }
+                  </td>
+                  <td>
+                    @if (s.trackingNumber) {
+                      {{ cargoLabel(s.cargoCompany) }}
+                      <div class="tracking">
+                        <span class="mono small">{{ s.trackingNumber }}</span>
+                        <button type="button" class="link-btn small" (click)="copyTracking(s)">{{ copiedId() === s.id ? 'Kopyalandı' : 'Kopyala' }}</button>
+                        @if (cargoSite(s.cargoCompany); as site) {
+                          <a class="small" [href]="site" target="_blank" rel="noopener noreferrer">Siteyi aç</a>
+                        }
+                      </div>
+                    } @else {
+                      <span class="muted small">Girilmedi</span>
+                    }
+                  </td>
+                  <td>
+                    @if (s.trackingNumber) {
+                      <span class="check" [class]="'check ' + s.trackingCheck">{{ checkLabels[s.trackingCheck] }}</span>
+                      <div class="check-actions">
+                        @if (s.trackingCheck !== 'Verified') {
+                          <button type="button" class="btn secondary small-btn" [disabled]="busyId() === s.id" (click)="setCheck(s, 'Verified')">Doğrulandı</button>
+                        }
+                        @if (s.trackingCheck !== 'Invalid') {
+                          <button type="button" class="btn danger-outline small-btn" [disabled]="busyId() === s.id" (click)="setCheck(s, 'Invalid')">Hatalı</button>
+                        }
+                        @if (s.trackingCheck !== 'NotChecked') {
+                          <button type="button" class="link-btn small" [disabled]="busyId() === s.id" (click)="setCheck(s, 'NotChecked')">Geri al</button>
+                        }
+                      </div>
+                    } @else {
+                      <span class="muted small">—</span>
+                    }
+                  </td>
+                </tr>
+                @if (expanded() === s.id) {
+                  <tr class="history-row">
+                    <td colspan="7">
+                      <strong class="small">Durum geçmişi</strong>
+                      <ul class="history">
+                        @for (h of s.history; track $index) {
+                          <li>
+                            <span class="muted small">{{ h.changedAt | date: 'd MMM y, HH:mm' }}</span>
+                            <span>{{ statusLabel(h.oldStatus) }} → {{ statusLabel(h.newStatus) }}</span>
+                            <span class="muted small">{{ h.changedBy }}@if (h.reason) { · {{ h.reason }} }</span>
+                          </li>
+                        }
+                      </ul>
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small">Paket koduna tıklayarak durum geçmişini görebilirsiniz.</p>
+      } @else {
+        <p class="muted">Bu filtrede bağış yok.</p>
+      }
+    </section>
+  }
+</div>

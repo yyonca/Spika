@@ -27,6 +27,18 @@ public class SchoolConfiguration : IEntityTypeConfiguration<School>
             .IsRequired()
             .HasMaxLength(50);
 
+        builder.Property(s => s.Address)
+            .IsRequired()
+            .HasMaxLength(500);
+
+        builder.Property(s => s.MebCode)
+            .HasMaxLength(20);
+
+        // Aynı MEB okulu ikinci kez kaydedilemez
+        builder.HasIndex(s => s.MebCode)
+            .IsUnique()
+            .HasFilter("\"MebCode\" IS NOT NULL");
+
         builder.Property(s => s.Version)
             .IsRowVersion();
 
@@ -38,11 +50,6 @@ public class SchoolConfiguration : IEntityTypeConfiguration<School>
         builder.HasMany(s => s.Donations)
             .WithOne(d => d.School)
             .HasForeignKey(d => d.SchoolId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        builder.HasMany(s => s.DeliveryStops)
-            .WithOne(ds => ds.School)
-            .HasForeignKey(ds => ds.SchoolId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany(s => s.Reservations)

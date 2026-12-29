@@ -55,15 +55,7 @@ public class SchoolsController : ControllerBase
     [Authorize(Roles = "SchoolManager")]
     public async Task<ActionResult<Guid>> CreateSchool([FromBody] CreateSchoolRequest request)
     {
-        var id = await _mediator.Send(new CreateSchoolCommand(
-            request.Name,
-            request.Type,
-            request.StudentCount,
-            request.Province,
-            request.District,
-            request.Latitude,
-            request.Longitude,
-            User.GetUserId()));
+        var id = await _mediator.Send(new CreateSchoolCommand(User.GetUserId(), request.StudentCount, request.Address));
 
         return Ok(id);
     }

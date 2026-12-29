@@ -37,6 +37,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             ForbiddenException => (StatusCodes.Status403Forbidden, exception.Message),
             NotFoundException => (StatusCodes.Status404NotFound, exception.Message),
             ConflictException => (StatusCodes.Status409Conflict, exception.Message),
+            UnprocessableException => (StatusCodes.Status422UnprocessableEntity, exception.Message),
             DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Kayıt başka biri tarafından değiştirildi. Sayfayı yenileyip tekrar deneyin."),
             _ => (StatusCodes.Status500InternalServerError, "Beklenmeyen bir hata oluştu.")
         };

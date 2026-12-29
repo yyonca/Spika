@@ -1,20 +1,14 @@
 using MediatR;
+using Microsoft.EntityFrameworkCore;
+using Spika.Application.Common.Exceptions;
 using Spika.Application.Common.Interfaces;
-using Spika.Domain.Enums;
-using Spika.Domain.Entities;
+using Spika.Application.Features.Schools.Common;
 
 namespace Spika.Application.Features.Schools.Commands.CreateSchool;
 
-public record CreateSchoolCommand(
-    string Name,
-    SchoolType Type,
-    int StudentCount,
-    string Province,
-    string District,
-    double Latitude,
-    double Longitude,
-    Guid ManagerId
-) : IRequest<Guid>;
+// Okulu olmayan okul yetkilisi okulunu ekler. Kayıttaki kuralın aynısı: okul, yetkilinin MEB kurumsal
+// e-postasındaki kurum koduyla MEB listesinde aranır; bulunursa otomatik onaylanır, bulunamazsa reddedilir.
+public record CreateSchoolCommand(Guid ManagerId, int StudentCount, string Address) : IRequest<Guid>;
 
 public class CreateSchoolCommandHandler : IRequestHandler<CreateSchoolCommand, Guid>
 {
@@ -27,24 +21,27 @@ public class CreateSchoolCommandHandler : IRequestHandler<CreateSchoolCommand, G
 
     public async Task<Guid> Handle(CreateSchoolCommand request, CancellationToken cancellationToken)
     {
-        var school = new School
+        var manager = await _context.Users.FirstOrDefaultAsync(u => u.Id == request.ManagerId, cancellationToken)
+            ?? throw new NotFoundException("Kullanıcı bulunamadı.");
+
+        if (await _context.Schools.AnyAsync(s => s.ManagerId == manager.Id, cancellationToken))
         {
-            Id = Guid.NewGuid(),
-            Name = request.Name,
-            Type = request.Type,
-            StudentCount = request.StudentCount,
-            Province = request.Province,
-            District = request.District,
-            Latitude = request.Latitude,
-            Longitude = request.Longitude,
-            ManagerId = request.ManagerId,
-            IsVerified = false, // Admin onayına kadar bağışçılara görünmez
-            IsDigitallyReady = false,
-            CreatedAt = DateTime.UtcNow
-        };
+            throw new ConflictException("Hesabınıza bağlı bir okul zaten var.");
+        }
+
+        var mebSchool = await MebSchoolRegistry.FindRegistrableAsync(_context, manager.Email, cancellationToken);
+        var school = MebSchoolRegistry.CreateSchool(mebSchool, manager.Id, request.StudentCount, request.Address, DateTime.UtcNow);
 
         _context.Schools.Add(school);
-        await _context.SaveChangesAsync(cancellationToken);
+
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            throw new ConflictException("Bu okul az önce başka bir hesapla kaydedildi.");
+        }
 
         return school.Id;
     }

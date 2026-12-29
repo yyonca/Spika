@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Spika.Api.Common;
 using Spika.Application.DTOs;
+using Spika.Application.Features.Donations.Commands.CancelDonation;
 using Spika.Application.Features.Donations.Commands.CreateDonation;
+using Spika.Application.Features.Donations.Commands.SetTracking;
 using Spika.Application.Features.Donations.Queries.GetMyDonations;
 
 namespace Spika.Api.Controllers;
@@ -20,18 +22,17 @@ public class DonationsController : ControllerBase
         _mediator = mediator;
     }
 
-    // Bağışçı bir okulun açık ihtiyaçlarına bağış yapar; ürün adları ihtiyaçlardan alınır
+    // Bağışçı bir okulun açık ihtiyaçlarına bağış yapar; paketi kargoyla doğrudan okulun adresine gönderir
     [HttpPost]
-    public async Task<ActionResult<CreateDonationResponse>> Create([FromBody] CreateDonationRequest request)
+    public async Task<ActionResult<CreateDonationResult>> Create([FromBody] CreateDonationRequest request)
     {
-        var packageCode = await _mediator.Send(new CreateDonationCommand(
+        var result = await _mediator.Send(new CreateDonationCommand(
             User.GetUserId(),
             request.SchoolId,
-            request.DeliveryMethod,
             request.IsAnonymous,
             request.Items.Select(i => new DonationItemDto(i.NeedId, "-", i.Quantity, i.ItemCondition)).ToList()));
 
-        return Ok(new CreateDonationResponse(packageCode));
+        return Ok(result);
     }
 
     [HttpGet("mine")]
@@ -39,5 +40,19 @@ public class DonationsController : ControllerBase
     {
         var result = await _mediator.Send(new GetMyDonationsQuery(User.GetUserId()));
         return Ok(result);
+    }
+
+    [HttpPut("{id:guid}/tracking")]
+    public async Task<IActionResult> SetTracking(Guid id, [FromBody] SetTrackingRequest request)
+    {
+        await _mediator.Send(new SetTrackingCommand(User.GetUserId(), id, request.CargoCompany, request.TrackingNumber));
+        return NoContent();
+    }
+
+    [HttpPost("{id:guid}/cancel")]
+    public async Task<IActionResult> Cancel(Guid id)
+    {
+        await _mediator.Send(new CancelDonationCommand(User.GetUserId(), id));
+        return NoContent();
     }
 }

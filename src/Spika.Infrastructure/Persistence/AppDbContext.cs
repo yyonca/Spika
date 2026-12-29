@@ -17,13 +17,11 @@ public class AppDbContext : DbContext, IApplicationDbContext
     public DbSet<Donation> Donations => Set<Donation>();
     public DbSet<DonationItem> DonationItems => Set<DonationItem>();
     public DbSet<DonationStatusHistory> DonationStatusHistories => Set<DonationStatusHistory>();
-    public DbSet<Warehouse> Warehouses => Set<Warehouse>();
-    public DbSet<Delivery> Deliveries => Set<Delivery>();
     public DbSet<Mentor> Mentors => Set<Mentor>();
     public DbSet<Slot> Slots => Set<Slot>();
     public DbSet<Reservation> Reservations => Set<Reservation>();
     public DbSet<Review> Reviews => Set<Review>();
-    public DbSet<DeliveryStop> DeliveryStops => Set<DeliveryStop>();
+    public DbSet<MebSchool> MebSchools => Set<MebSchool>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

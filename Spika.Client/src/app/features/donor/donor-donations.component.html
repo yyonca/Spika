@@ -1,0 +1,149 @@
+<div class="container">
+  <header class="page-head">
+    <h2>Bağışlarım</h2>
+    <p class="muted">Paketi kargoya verdikten sonra takip numarasını buraya gir. Okul kutudaki paket koduyla teslim aldığında bağışın tamamlanır.</p>
+  </header>
+
+  @if (message()) {
+    <p class="form-success">{{ message() }}</p>
+  }
+
+  @if (loading() && !donations().length) {
+    <p class="state">Yükleniyor...</p>
+  } @else if (loadError()) {
+    <div class="state error">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="btn secondary" (click)="load()">Tekrar dene</button>
+    </div>
+  } @else if (!donations().length) {
+    <div class="card state">
+      <p>Henüz bağışın yok.</p>
+      <a routerLink="/bagisci/okullar" class="btn small-btn">Okullara göz at</a>
+    </div>
+  } @else {
+    @if (active().length) {
+      <h3 class="group-title">Devam edenler</h3>
+    }
+    @for (d of active(); track d.id) {
+      <ng-container *ngTemplateOutlet="donationCard; context: { $implicit: d }" />
+    }
+
+    @if (closed().length) {
+      <h3 class="group-title">Tamamlananlar</h3>
+    }
+    @for (d of closed(); track d.id) {
+      <ng-container *ngTemplateOutlet="donationCard; context: { $implicit: d }" />
+    }
+  }
+</div>
+
+<ng-template #donationCard let-d>
+  <article class="card donation">
+    <div class="donation-head">
+      <div>
+        <span class="package" title="Kutunun üzerine yazılacak paket kodu">{{ d.packageCode }}</span>
+        <span class="badge" [class]="'badge status-' + d.status">{{ statusLabel(d.status) }}</span>
+      </div>
+      <span class="muted small">{{ d.createdAt | date: 'd MMM y' }}@if (d.isAnonymous) { · Anonim }</span>
+    </div>
+
+    @if (d.status === 'RejectedBySchool' || d.status === 'Cancelled') {
+      <p class="exit-note">
+        <strong>{{ statusLabel(d.status) }}</strong>
+        @if (finalReason(d); as reason) { · {{ reason }} }
+      </p>
+    } @else {
+      <ol class="flow" aria-label="Bağış durumu">
+        @for (step of flow; track step) {
+          <li [class]="stepState(d, step)">{{ statusLabel(step) }}</li>
+        }
+      </ol>
+    }
+
+    <div class="donation-body">
+      <div>
+        <p class="muted small">Gönderim adresi</p>
+        <p class="strong">{{ d.schoolName }}</p>
+        <p class="small">{{ d.shippingAddress }}</p>
+        <p class="small items">
+          @for (item of d.items; track $index) {
+            {{ item.quantity }} × {{ item.itemName }} ({{ conditionLabel(item.condition) }})@if (!$last) {, }
+          }
+        </p>
+      </div>
+
+      <div class="cargo">
+        <p class="muted small">Kargo</p>
+        @if (showTrackingForm(d)) {
+          <form class="tracking-form" (ngSubmit)="saveTracking(d)">
+            <label class="sr-only" [for]="'company-' + d.id">Kargo firması</label>
+            <select [id]="'company-' + d.id" class="control" name="company" [(ngModel)]="drafts[d.id].company">
+              @for (c of cargoCompanies; track c.value) {
+                <option [ngValue]="c.value">{{ c.label }}</option>
+              }
+            </select>
+            <label class="sr-only" [for]="'number-' + d.id">Takip numarası</label>
+            <input [id]="'number-' + d.id" class="control" name="number" placeholder="Takip numarası" maxlength="50"
+                   [(ngModel)]="drafts[d.id].number" autocomplete="off" />
+            <div class="form-actions">
+              <button type="submit" class="btn small-btn" [disabled]="busyId() === d.id || drafts[d.id].number.trim().length < 6">
+                {{ busyId() === d.id ? 'Kaydediliyor...' : 'Kaydet' }}
+              </button>
+              @if (editing() === d.id) {
+                <button type="button" class="btn secondary small-btn" (click)="editing.set(null)">Vazgeç</button>
+              }
+            </div>
+          </form>
+          @if (!d.trackingNumber) {
+            <p class="muted small">Paketi kargoya verdiysen fişteki takip numarasını gir.</p>
+          }
+        } @else if (d.trackingNumber) {
+          <p class="strong">{{ cargoLabel(d.cargoCompany) }}</p>
+          <p class="mono">{{ d.trackingNumber }}</p>
+          @if (d.shippedAt) {
+            <p class="muted small">Kargoya verildi: {{ d.shippedAt | date: 'd MMM y' }}</p>
+          }
+          @if (d.trackingCheck === 'Invalid') {
+            <p class="warn small">Yönetici bu takip numarasını kargo firmasının sitesinde bulamadı. Lütfen kontrol edip düzelt.</p>
+          } @else if (d.trackingCheck === 'Verified') {
+            <p class="ok small">Takip numarası doğrulandı.</p>
+          }
+          @if (d.canEditTracking) {
+            <button type="button" class="link-btn small" (click)="editing.set(d.id)">Düzelt</button>
+          }
+        } @else {
+          <p class="muted small">Kargo bilgisi girilmedi.</p>
+        }
+        @if (d.deliveredAt) {
+          <p class="ok small">Okul teslim aldı: {{ d.deliveredAt | date: 'd MMM y' }}</p>
+        }
+      </div>
+    </div>
+
+    @for (e of errorsFor(d); track e) {
+      <p class="form-error">{{ e }}</p>
+    }
+
+    <div class="donation-foot">
+      <details>
+        <summary class="small">Durum geçmişi</summary>
+        <ul class="history">
+          @for (h of d.history; track $index) {
+            <li>
+              <span class="muted small">{{ h.changedAt | date: 'd MMM y, HH:mm' }} · {{ h.changedBy }}</span>
+              <span>{{ statusLabel(h.newStatus) }}@if (h.reason) { — {{ h.reason }} }</span>
+            </li>
+          }
+        </ul>
+      </details>
+      @if (d.canCancel) {
+        <div class="cancel">
+          @if (d.autoCancelAt) {
+            <span class="muted small">{{ d.autoCancelAt | date: 'd MMM' }} tarihine kadar kargoya verilmezse otomatik iptal edilir.</span>
+          }
+          <button type="button" class="btn danger-outline small-btn" [disabled]="busyId() === d.id" (click)="cancel(d)">Bağışı iptal et</button>
+        </div>
+      }
+    </div>
+  </article>
+</ng-template>

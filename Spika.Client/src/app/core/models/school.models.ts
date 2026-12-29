@@ -67,7 +67,29 @@ export interface Need {
 }
 
 export interface SchoolDetail extends Omit<School, 'openNeedsCount' | 'needScore' | 'scoreFactors'> {
+  address: string;
   needs: Need[];
+  meb: MebProfile | null;
+}
+
+// Okulun MEB sitesindeki fiziki durum beyanı (backend MebProfileDto); null alan "bilgi yok"
+export interface MebProfile {
+  institutionCode: string;
+  segeRank: number | null;
+  studentCount: number | null;
+  teacherCount: number | null;
+  classroomCount: number | null;
+  libraryCount: number | null;
+  bookCount: number | null;
+  computerLabCount: number | null;
+  scienceLabCount: number | null;
+  internet: string | null;
+  hasInternet: boolean;
+  heating: string | null;
+  distanceToDistrictKm: number | null;
+  distanceToProvinceKm: number | null;
+  sourceUrl: string | null;
+  fetchedOn: string | null;
 }
 
 export interface PendingSchool {
@@ -98,50 +120,5 @@ export interface PendingMentor {
   createdAt: string;
 }
 
-// Bağış (backend Spika.Domain/Enums sıralarıyla aynı)
-export const DELIVERY_METHODS: { value: number; key: string; label: string; description: string }[] = [
-  { value: 0, key: 'CargoToWarehouse', label: 'Kargoyla depoya gönder', description: 'Paketi kargoya verirsin; depoda kontrol edilip rotaya eklenir.' },
-  { value: 1, key: 'DropOffPoint', label: 'Teslim noktasına bırak', description: 'Paketi en yakın Spika teslim noktasına kendin bırakırsın.' }
-];
-
-export const ITEM_CONDITIONS: { value: number; key: string; label: string }[] = [
-  { value: 0, key: 'New', label: 'Yeni' },
-  { value: 1, key: 'LightlyUsed', label: 'Az kullanılmış' },
-  { value: 2, key: 'Used', label: 'Kullanılmış' }
-];
-
-export const DONATION_STATUS_LABELS: Record<string, string> = {
-  Created: 'Oluşturuldu',
-  AtWarehouse: 'Depoda',
-  Inspected: 'Kontrol edildi',
-  InTransit: 'Yolda',
-  Delivered: 'Teslim edildi',
-  RejectedAtWarehouse: 'Depoda reddedildi',
-  RejectedBySchool: 'Okul reddetti',
-  Cancelled: 'İptal edildi'
-};
-
-export const deliveryMethodLabel = (key: string) => DELIVERY_METHODS.find(m => m.key === key)?.label ?? key;
-export const itemConditionLabel = (key: string) => ITEM_CONDITIONS.find(c => c.key === key)?.label ?? key;
-
 // Bağışlanabilecek kalan miktar: karşılanmamış ve rezerve edilmemiş kısım (backend ile aynı kural)
 export const remainingQuantity = (need: Need) => Math.max(need.quantity - need.fulfilledQuantity - need.reservedQuantity, 0);
-
-export interface CreateDonationRequest {
-  schoolId: string;
-  deliveryMethod: number;
-  isAnonymous: boolean;
-  items: { needId: string; quantity: number; itemCondition: number }[];
-}
-
-export interface MyDonation {
-  id: string;
-  packageCode: string;
-  schoolName: string;
-  schoolProvince: string;
-  status: string;
-  deliveryMethod: string;
-  isAnonymous: boolean;
-  createdAt: string;
-  items: { itemName: string; quantity: number; condition: string }[];
-}

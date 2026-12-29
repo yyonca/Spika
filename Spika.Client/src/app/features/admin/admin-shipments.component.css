@@ -1,0 +1,33 @@
+.page-head { margin-bottom: 1rem; }
+.page-head p { max-width: 760px; }
+.block { margin-top: 1.5rem; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+.stat { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; }
+.stat strong { font-family: var(--font-heading); font-size: 1.6rem; }
+.stat.alert { border-left: 4px solid var(--color-danger); }
+.stat.alert strong { color: var(--color-danger); }
+
+.toolbar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+.tabs { display: flex; gap: 0.25rem; flex-wrap: wrap; }
+.tabs button { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 999px; padding: 0.4rem 0.9rem; min-height: 36px; cursor: pointer; font: inherit; font-size: 0.85rem; }
+.tabs button.on { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+
+.table td { vertical-align: top; }
+tr.overdue-row { background: #fff7f7; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.03em; }
+.link-btn { background: none; border: none; padding: 0; color: var(--color-primary); cursor: pointer; text-decoration: underline; font: inherit; }
+.link-btn.mono { font-weight: 700; text-decoration: none; }
+.link-btn:disabled { color: var(--color-muted); cursor: default; }
+.tracking { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-top: 0.2rem; }
+.badge.overdue { margin-left: 0.35rem; }
+
+.check { display: inline-block; font-size: 0.8rem; font-weight: 600; color: var(--color-muted); }
+.check.Verified { color: var(--color-success); }
+.check.Invalid { color: var(--color-danger); }
+.check-actions { display: flex; gap: 0.35rem; align-items: center; flex-wrap: wrap; margin-top: 0.35rem; }
+.check-actions .btn { min-height: 32px; padding: 0.2rem 0.6rem; font-size: 0.8rem; }
+
+.history-row td { background: #f8fafc; }
+.history { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.4rem; font-size: 0.85rem; }
+.history li { display: grid; grid-template-columns: 150px 1fr; column-gap: 0.75rem; }
+.history li > :last-child { grid-column: 2; }

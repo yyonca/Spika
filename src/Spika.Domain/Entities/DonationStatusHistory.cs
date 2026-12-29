@@ -11,8 +11,9 @@ public class DonationStatusHistory : BaseEntity
     public DonationStatus OldStatus { get; set; }
     public DonationStatus NewStatus { get; set; }
 
-    public Guid ChangedById { get; set; }
-    public User ChangedBy { get; set; } = null!;
+    // Boşsa değişikliği sistem yaptı (ör. 30 gün içinde kargoya verilmeyen bağışın otomatik iptali)
+    public Guid? ChangedById { get; set; }
+    public User? ChangedBy { get; set; }
 
     public string? Reason { get; set; }
     public DateTime ChangedAt { get; set; } = DateTime.UtcNow;

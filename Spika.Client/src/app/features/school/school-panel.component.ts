@@ -15,10 +15,11 @@ import {
   needCategoryLabel,
   schoolTypeLabel
 } from '../../core/models/school.models';
+import { MebProfileComponent } from '../../shared/meb-profile/meb-profile.component';
 
 @Component({
   selector: 'app-school-panel',
-  imports: [DecimalPipe, ReactiveFormsModule],
+  imports: [DecimalPipe, ReactiveFormsModule, MebProfileComponent],
   templateUrl: './school-panel.component.html',
   styleUrls: ['./school-panel.component.css']
 })

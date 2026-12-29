@@ -2,6 +2,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Spika.Application.Common.Exceptions;
 using Spika.Application.Common.Interfaces;
+using Spika.Application.DTOs;
+using Spika.Application.Features.Donations.Common;
 using Spika.Domain.Entities;
 using Spika.Domain.Enums;
 
@@ -10,10 +12,9 @@ namespace Spika.Application.Features.Donations.Commands.CreateDonation;
 public record CreateDonationCommand(
     Guid DonorId,
     Guid SchoolId,
-    DeliveryMethod DeliveryMethod,
     bool IsAnonymous,
     List<DonationItemDto> Items
-) : IRequest<string>;
+) : IRequest<CreateDonationResult>;
 
 public record DonationItemDto(
     Guid? NeedId,
@@ -22,7 +23,7 @@ public record DonationItemDto(
     ItemCondition ItemCondition
 );
 
-public class CreateDonationCommandHandler : IRequestHandler<CreateDonationCommand, string>
+public class CreateDonationCommandHandler : IRequestHandler<CreateDonationCommand, CreateDonationResult>
 {
     private readonly IApplicationDbContext _context;
 
@@ -31,7 +32,7 @@ public class CreateDonationCommandHandler : IRequestHandler<CreateDonationComman
         _context = context;
     }
 
-    public async Task<string> Handle(CreateDonationCommand request, CancellationToken cancellationToken)
+    public async Task<CreateDonationResult> Handle(CreateDonationCommand request, CancellationToken cancellationToken)
     {
         // Bağış yalnızca doğrulanmış okullara yapılabilir
         var school = await _context.Schools
@@ -43,7 +44,8 @@ public class CreateDonationCommandHandler : IRequestHandler<CreateDonationComman
             throw new NotFoundException("Okul bulunamadı.");
         }
 
-        var packageCode = $"K-{DateTime.UtcNow.Year}-{Guid.NewGuid().ToString()[..4].ToUpper()}";
+        var now = DateTime.UtcNow;
+        var packageCode = DonationRules.NewPackageCode(now);
 
         var donation = new Donation
         {
@@ -51,8 +53,8 @@ public class CreateDonationCommandHandler : IRequestHandler<CreateDonationComman
             PackageCode = packageCode,
             DonorId = request.DonorId,
             SchoolId = request.SchoolId,
-            Status = DonationStatus.Created,
-            DeliveryMethod = request.DeliveryMethod,
+            Status = DonationStatus.AwaitingShipment,
+            TrackingCheck = TrackingCheckStatus.NotChecked,
             IsAnonymous = request.IsAnonymous,
             CreatedAt = DateTime.UtcNow
         };
@@ -98,16 +100,16 @@ public class CreateDonationCommandHandler : IRequestHandler<CreateDonationComman
         donation.StatusHistories.Add(new DonationStatusHistory
         {
             Id = Guid.NewGuid(),
-            OldStatus = DonationStatus.Created,
-            NewStatus = DonationStatus.Created,
+            OldStatus = DonationStatus.AwaitingShipment,
+            NewStatus = DonationStatus.AwaitingShipment,
             ChangedById = request.DonorId,
-            Reason = "Bağış oluşturuldu.",
+            Reason = "Bağış oluşturuldu; paketin kargoya verilmesi bekleniyor.",
             ChangedAt = DateTime.UtcNow
         });
 
         _context.Donations.Add(donation);
         await _context.SaveChangesAsync(cancellationToken);
 
-        return packageCode;
+        return new CreateDonationResult(packageCode, school.Name, school.Address);
     }
 }

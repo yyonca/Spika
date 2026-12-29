@@ -12,9 +12,6 @@ public class CreateDonationCommandValidator : AbstractValidator<CreateDonationCo
         RuleFor(x => x.SchoolId)
             .NotEmpty().WithMessage("Okul kimliği zorunludur.");
 
-        RuleFor(x => x.DeliveryMethod)
-            .IsInEnum().WithMessage("Geçersiz teslim yöntemi.");
-
         RuleFor(x => x.Items)
             .NotEmpty().WithMessage("Bağış en az bir ürün içermelidir.");
 

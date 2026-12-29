@@ -102,17 +102,6 @@ public static class DbInitializer
         };
         context.Mentors.AddRange(mentorProfile, pendingMentorProfile);
 
-        var warehouse = new Warehouse
-        {
-            Id = Guid.NewGuid(),
-            Name = "Van Merkez Lojistik Deposu",
-            Province = "Van",
-            Latitude = 38.4942,
-            Longitude = 43.3800,
-            CreatedAt = DateTime.UtcNow
-        };
-        context.Warehouses.Add(warehouse);
-
         // Nevşehir'in turizm bölgesi dışında kalan kırsal ilçesindeki köy okulu (örnek veri)
         var schoolNevsehir = new School
         {
@@ -122,6 +111,8 @@ public static class DbInitializer
             StudentCount = 48,
             Province = "Nevşehir",
             District = "Kozaklı",
+            MebCode = "9900001",
+            Address = "Yeni Mahalle, Okul Sokak No: 4, 50600 Kozaklı/Nevşehir",
             Latitude = 39.2181,
             Longitude = 34.8481,
             IsVerified = true,
@@ -138,6 +129,8 @@ public static class DbInitializer
             StudentCount = 210,
             Province = "Hakkari",
             District = "Çukurca",
+            MebCode = "9900002",
+            Address = "Cumhuriyet Mahallesi, Atatürk Caddesi No: 12, 30700 Çukurca/Hakkari",
             Latitude = 37.2568,
             Longitude = 43.6127,
             IsVerified = true,
@@ -154,6 +147,8 @@ public static class DbInitializer
             StudentCount = 75,
             Province = "Muş",
             District = "Malazgirt",
+            MebCode = "9900003",
+            Address = "Kale Mahallesi, Eğitim Sokak No: 3, 49400 Malazgirt/Muş",
             Latitude = 39.1444,
             Longitude = 42.5461,
             IsVerified = true,
@@ -170,6 +165,8 @@ public static class DbInitializer
             StudentCount = 180,
             Province = "Ağrı",
             District = "Doğubayazıt",
+            MebCode = "9900004",
+            Address = "Ahmedi Hani Mahallesi, Okul Caddesi No: 8, 04400 Doğubayazıt/Ağrı",
             Latitude = 39.5471,
             Longitude = 44.0855,
             IsVerified = true,
@@ -187,6 +184,8 @@ public static class DbInitializer
             StudentCount = 42,
             Province = "Ağrı",
             District = "Patnos",
+            MebCode = "9900005",
+            Address = "Fatih Mahallesi, Güneş Sokak No: 2, 04500 Patnos/Ağrı",
             Latitude = 39.2339,
             Longitude = 42.8628,
             IsVerified = false,
@@ -197,6 +196,7 @@ public static class DbInitializer
 
         context.Schools.AddRange(schoolNevsehir, schoolHakkari, schoolMus, schoolAgri, schoolPending);
 
+        // Örnek adresler temsilidir
         var needs = new List<Need>
         {
             new()
@@ -265,6 +265,88 @@ public static class DbInitializer
         };
 
         context.Needs.AddRange(needs);
+
+        // Örnek bağışlar; ihtiyaçlardaki karşılanan ve rezerve miktarlarla tutarlıdır.
+        // Okul paneli teslim alırken bu paket kodlarını ister (README'de listelenir).
+        var now = DateTime.UtcNow;
+        Donation SampleDonation(Need need, int quantity, string code, int createdDaysAgo, bool anonymous = false)
+        {
+            var created = now.AddDays(-createdDaysAgo);
+            var donation = new Donation
+            {
+                Id = Guid.NewGuid(),
+                PackageCode = code,
+                DonorId = donorUser.Id,
+                SchoolId = need.SchoolId,
+                Status = DonationStatus.AwaitingShipment,
+                IsAnonymous = anonymous,
+                TrackingCheck = TrackingCheckStatus.NotChecked,
+                CreatedAt = created
+            };
+            donation.DonationItems.Add(new DonationItem
+            {
+                Id = Guid.NewGuid(),
+                NeedId = need.Id,
+                ItemName = need.ItemName,
+                Quantity = quantity,
+                Condition = ItemCondition.New,
+                CreatedAt = created
+            });
+            donation.StatusHistories.Add(new DonationStatusHistory
+            {
+                Id = Guid.NewGuid(),
+                OldStatus = DonationStatus.AwaitingShipment,
+                NewStatus = DonationStatus.AwaitingShipment,
+                ChangedById = donorUser.Id,
+                Reason = "Bağış oluşturuldu; paketin kargoya verilmesi bekleniyor.",
+                ChangedAt = created,
+                CreatedAt = created
+            });
+            return donation;
+        }
+
+        void Ship(Donation donation, CargoCompany company, string trackingNumber, int daysAgo)
+        {
+            var at = now.AddDays(-daysAgo);
+            donation.CargoCompany = company;
+            donation.TrackingNumber = trackingNumber;
+            donation.ShippedAt = at;
+            donation.ChangeStatus(DonationStatus.Shipped, donorUser.Id, $"Kargoya verildi ({trackingNumber}).", at);
+        }
+
+        void Deliver(Donation donation, Guid managerId, int daysAgo)
+        {
+            var at = now.AddDays(-daysAgo);
+            donation.DeliveredAt = at;
+            donation.ChangeStatus(DonationStatus.Delivered, managerId, "Okul paket koduyla teslim aldı.", at);
+        }
+
+        // Kozaklı kitap: 10 adet teslim edildi, 5 adet 20 gündür kargoya verilmedi (admin ekranında gecikmiş)
+        var kozakliDelivered = SampleDonation(needs[0], 10, "K-2026-KZKTEA", 40);
+        Ship(kozakliDelivered, CargoCompany.ArasKargo, "3456789012", 38);
+        Deliver(kozakliDelivered, kozakliManager.Id, 35);
+        kozakliDelivered.TrackingCheck = TrackingCheckStatus.Verified;
+        kozakliDelivered.TrackingCheckedAt = now.AddDays(-37);
+        kozakliDelivered.TrackingCheckedById = adminUser.Id;
+        var kozakliOverdue = SampleDonation(needs[0], 5, "K-2026-KZK5BK", 20);
+
+        // Çukurca tablet: 2 adet anonim bağış kargoda
+        var cukurcaShipped = SampleDonation(needs[1], 2, "K-2026-CKR2TB", 4, anonymous: true);
+        Ship(cukurcaShipped, CargoCompany.YurticiKargo, "YK123456789", 3);
+
+        // Malazgirt kalem seti: tamamı teslim edildi
+        var malazgirtDelivered = SampleDonation(needs[2], 75, "K-2026-MLZKLM", 28);
+        Ship(malazgirtDelivered, CargoCompany.PttKargo, "KP0123456789", 27);
+        Deliver(malazgirtDelivered, malazgirtManager.Id, 24);
+
+        // Doğubayazıt mont: 20 adet teslim edildi, 10 adet yeni oluşturuldu
+        var dogubayazitDelivered = SampleDonation(needs[3], 20, "K-2026-DGBMTB", 22);
+        Ship(dogubayazitDelivered, CargoCompany.MngKargo, "MNG98765432", 21);
+        Deliver(dogubayazitDelivered, dogubayazitManager.Id, 18);
+        var dogubayazitWaiting = SampleDonation(needs[3], 10, "K-2026-DGBMNT", 2);
+
+        context.Donations.AddRange(kozakliDelivered, kozakliOverdue, cukurcaShipped, malazgirtDelivered,
+            dogubayazitDelivered, dogubayazitWaiting);
 
         // Onaylı mentorun önümüzdeki günlerde açık slotları (yerel 10:00 ve 14:00, Türkiye UTC+3)
         var today = DateTime.UtcNow.Date;

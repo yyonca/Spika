@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Spika.Application.Common.Interfaces;
+using Spika.Application.Features.Schools.Common;
 using Spika.Application.Features.Schools.Queries.GetSchoolById;
 
 namespace Spika.Application.Features.Schools.Queries.GetMySchool;
@@ -36,6 +37,7 @@ public class GetMySchoolQueryHandler : IRequestHandler<GetMySchoolQuery, SchoolD
             school.StudentCount,
             school.Province,
             school.District,
+            school.Address,
             school.Latitude,
             school.Longitude,
             school.IsVerified,
@@ -52,7 +54,8 @@ public class GetMySchoolQueryHandler : IRequestHandler<GetMySchoolQuery, SchoolD
                 n.OnlyNewOrLightlyUsed,
                 n.NoSmallParts,
                 n.CleanAndComplete
-            )).ToList()
+            )).ToList(),
+            await MebProfiles.FindAsync(_context, school.MebCode, cancellationToken)
         );
     }
 }

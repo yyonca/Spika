@@ -22,83 +22,21 @@ namespace Spika.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Spika.Domain.Entities.Delivery", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime>("DeliveryDate")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<double?>("TotalKm")
-                        .HasColumnType("double precision");
-
-                    b.Property<uint>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
-
-                    b.Property<Guid>("WarehouseId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("WarehouseId");
-
-                    b.ToTable("Deliveries");
-                });
-
-            modelBuilder.Entity("Spika.Domain.Entities.DeliveryStop", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("DeliveryId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Order")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("SchoolId")
-                        .HasColumnType("uuid");
-
-                    b.Property<uint>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("DeliveryId");
-
-                    b.HasIndex("SchoolId");
-
-                    b.ToTable("DeliveryStops");
-                });
-
             modelBuilder.Entity("Spika.Domain.Entities.Donation", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("CargoCompany")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("DeliveryMethod")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                    b.Property<DateTime?>("DeliveredAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("DonorId")
                         .HasColumnType("uuid");
@@ -114,8 +52,26 @@ namespace Spika.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("SchoolId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("ShippedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Status")
                         .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("TrackingCheck")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime?>("TrackingCheckedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("TrackingCheckedById")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TrackingNumber")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
@@ -133,6 +89,10 @@ namespace Spika.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.HasIndex("SchoolId");
+
+                    b.HasIndex("TrackingCheckedById");
+
+                    b.HasIndex("Status", "CreatedAt");
 
                     b.ToTable("Donations");
                 });
@@ -183,13 +143,12 @@ namespace Spika.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Spika.Domain.Entities.DonationStatusHistory", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("ChangedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid>("ChangedById")
+                    b.Property<Guid?>("ChangedById")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -225,6 +184,117 @@ namespace Spika.Infrastructure.Persistence.Migrations
                     b.HasIndex("DonationId");
 
                     b.ToTable("DonationStatusHistories");
+                });
+
+            modelBuilder.Entity("Spika.Domain.Entities.MebSchool", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int?>("BookCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ClassroomCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ComputerLabCount")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("DistanceToDistrictKm")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DistanceToProvinceKm")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("District")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateOnly?>("FetchedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Heating")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("InstitutionCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("Internet")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("IsLocationApproximate")
+                        .HasColumnType("boolean");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<int?>("LibraryCount")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Province")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<int?>("ScienceLabCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SegeRank")
+                        .HasColumnType("integer");
+
+                    b.Property<double?>("SegeScore")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int?>("StudentCount")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TeacherCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstitutionCode")
+                        .IsUnique();
+
+                    b.HasIndex("Province", "District");
+
+                    b.ToTable("MebSchools");
                 });
 
             modelBuilder.Entity("Spika.Domain.Entities.Mentor", b =>
@@ -409,6 +479,11 @@ namespace Spika.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -434,6 +509,10 @@ namespace Spika.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("ManagerId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("MebCode")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -464,6 +543,10 @@ namespace Spika.Infrastructure.Persistence.Migrations
                     b.HasIndex("Id");
 
                     b.HasIndex("ManagerId");
+
+                    b.HasIndex("MebCode")
+                        .IsUnique()
+                        .HasFilter("\"MebCode\" IS NOT NULL");
 
                     b.ToTable("Schools");
                 });
@@ -541,72 +624,6 @@ namespace Spika.Infrastructure.Persistence.Migrations
                     b.ToTable("Users");
                 });
 
-            modelBuilder.Entity("Spika.Domain.Entities.Warehouse", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<double>("Latitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("Longitude")
-                        .HasColumnType("double precision");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("character varying(150)");
-
-                    b.Property<string>("Province")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<uint>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Warehouses");
-                });
-
-            modelBuilder.Entity("Spika.Domain.Entities.Delivery", b =>
-                {
-                    b.HasOne("Spika.Domain.Entities.Warehouse", "Warehouse")
-                        .WithMany("Deliveries")
-                        .HasForeignKey("WarehouseId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Warehouse");
-                });
-
-            modelBuilder.Entity("Spika.Domain.Entities.DeliveryStop", b =>
-                {
-                    b.HasOne("Spika.Domain.Entities.Delivery", "Delivery")
-                        .WithMany("Stops")
-                        .HasForeignKey("DeliveryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Spika.Domain.Entities.School", "School")
-                        .WithMany("DeliveryStops")
-                        .HasForeignKey("SchoolId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Delivery");
-
-                    b.Navigation("School");
-                });
-
             modelBuilder.Entity("Spika.Domain.Entities.Donation", b =>
                 {
                     b.HasOne("Spika.Domain.Entities.User", "Donor")
@@ -621,9 +638,16 @@ namespace Spika.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Spika.Domain.Entities.User", "TrackingCheckedBy")
+                        .WithMany()
+                        .HasForeignKey("TrackingCheckedById")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Donor");
 
                     b.Navigation("School");
+
+                    b.Navigation("TrackingCheckedBy");
                 });
 
             modelBuilder.Entity("Spika.Domain.Entities.DonationItem", b =>
@@ -649,8 +673,7 @@ namespace Spika.Infrastructure.Persistence.Migrations
                     b.HasOne("Spika.Domain.Entities.User", "ChangedBy")
                         .WithMany("StatusHistories")
                         .HasForeignKey("ChangedById")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Spika.Domain.Entities.Donation", "Donation")
                         .WithMany("StatusHistories")
@@ -737,11 +760,6 @@ namespace Spika.Infrastructure.Persistence.Migrations
                     b.Navigation("Mentor");
                 });
 
-            modelBuilder.Entity("Spika.Domain.Entities.Delivery", b =>
-                {
-                    b.Navigation("Stops");
-                });
-
             modelBuilder.Entity("Spika.Domain.Entities.Donation", b =>
                 {
                     b.Navigation("DonationItems");
@@ -766,8 +784,6 @@ namespace Spika.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Spika.Domain.Entities.School", b =>
                 {
-                    b.Navigation("DeliveryStops");
-
                     b.Navigation("Donations");
 
                     b.Navigation("Needs");
@@ -789,11 +805,6 @@ namespace Spika.Infrastructure.Persistence.Migrations
                     b.Navigation("MentorProfile");
 
                     b.Navigation("StatusHistories");
-                });
-
-            modelBuilder.Entity("Spika.Domain.Entities.Warehouse", b =>
-                {
-                    b.Navigation("Deliveries");
                 });
 #pragma warning restore 612, 618
         }

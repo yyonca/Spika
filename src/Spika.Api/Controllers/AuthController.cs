@@ -5,6 +5,7 @@ using Spika.Application.Features.Auth.Commands.Login;
 using Spika.Application.Features.Auth.Commands.Register;
 using Spika.Application.Features.Auth.Commands.RegisterMentor;
 using Spika.Application.Features.Auth.Commands.RegisterSchoolManager;
+using Spika.Application.Features.Schools.Queries.LookupMebSchool;
 
 [ApiController]
 [Route("api/[controller]")]
@@ -29,6 +30,13 @@ public class AuthController : ControllerBase
     {
         var response = await _mediator.Send(new LoginCommand(request));
         return Ok(response);
+    }
+
+    // Kayıt formu: MEB adresinin hangi okula ait olduğunu gösterir (404: listede yok)
+    [HttpGet("meb-school")]
+    public async Task<ActionResult<MebSchoolLookupDto>> LookupMebSchool([FromQuery] string email)
+    {
+        return Ok(await _mediator.Send(new LookupMebSchoolQuery(email ?? string.Empty)));
     }
 
     [HttpPost("register-school")]

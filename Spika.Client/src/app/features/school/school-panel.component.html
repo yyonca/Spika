@@ -18,6 +18,7 @@
           }
         </h2>
         <p class="muted">{{ typeLabel(s.type) }} · {{ s.province }}, {{ s.district }}</p>
+        <p class="muted small">Kargo adresi: {{ s.address }}</p>
         @if (!s.isVerified) {
           <p class="muted small">Okulunuz admin onayına kadar bağışçılara görünmez.</p>
         }
@@ -28,6 +29,11 @@
         <div><dt>Konum</dt><dd class="small">{{ s.latitude | number: '1.2-2' }}° K, {{ s.longitude | number: '1.2-2' }}° D</dd></div>
       </dl>
     </header>
+
+    @if (s.meb) {
+      <app-meb-profile class="meb-block" [profile]="s.meb" />
+      <p class="muted small meb-hint">Bağışçılar okul sayfanızda bu bilgileri görür. Bilgiler okulunuzun MEB sitesinden alınır; güncel değilse okul sitenizdeki "Okulumuz Hakkında" sayfasını güncelleyin.</p>
+    }
 
     <div class="grid">
       <section class="card">

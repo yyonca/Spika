@@ -10,6 +10,10 @@ public class School : BaseEntity
     public int StudentCount { get; set; }
     public string Province { get; set; } = default!;
     public string District { get; set; } = default!;
+    // Bağışçı paketi bu adrese kargolar
+    public string Address { get; set; } = default!;
+    // MEB kurum kodu; kayıt bu kodla MEB listesinden doğrulanır (örnek veri ve eski kayıtlarda boş olabilir)
+    public string? MebCode { get; set; }
     public double Latitude { get; set; }
     public double Longitude { get; set; }
     public bool IsVerified { get; set; }
@@ -21,7 +25,6 @@ public class School : BaseEntity
 
     public ICollection<Need> Needs { get; set; } = new List<Need>();
     public ICollection<Donation> Donations { get; set; } = new List<Donation>();
-    public ICollection<DeliveryStop> DeliveryStops { get; set; } = new List<DeliveryStop>();
     public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
 
 }

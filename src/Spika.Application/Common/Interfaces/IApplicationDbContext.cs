@@ -11,13 +11,11 @@ public interface IApplicationDbContext
     DbSet<Donation> Donations { get; }
     DbSet<DonationItem> DonationItems { get; }
     DbSet<DonationStatusHistory> DonationStatusHistories { get; }
-    DbSet<Warehouse> Warehouses { get; }
-    DbSet<Delivery> Deliveries { get; }
-    DbSet<DeliveryStop> DeliveryStops { get; }
     DbSet<Mentor> Mentors { get; }
     DbSet<Slot> Slots { get; }
     DbSet<Reservation> Reservations { get; }
     DbSet<Review> Reviews { get; }
+    DbSet<MebSchool> MebSchools { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 }

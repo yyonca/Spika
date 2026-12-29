@@ -1,0 +1,138 @@
+<div class="container">
+  <h2>Genel bakış</h2>
+  <p class="muted">Sistemdeki tüm okullar, bağışlar ve mentorluk etkinliği.</p>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state">Yükleniyor...</p>
+  } @else if (overview(); as o) {
+    <div class="groups">
+      <section class="card group">
+        <div class="group-head">
+          <h3>Okullar</h3>
+          <a routerLink="/admin/dogrulama">Doğrulama</a>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><strong>{{ o.schools.verified }}</strong><span>Doğrulanmış</span></div>
+          <div class="kpi" [class.attention]="o.schools.pending > 0"><strong>{{ o.schools.pending }}</strong><span>Onay bekliyor</span></div>
+          <div class="kpi"><strong>{{ o.schools.totalStudents | number }}</strong><span>Öğrenciye ulaşılıyor</span></div>
+        </div>
+        <p class="small muted">MEB listesinde {{ o.schools.mebListed | number }} okul var · <a routerLink="/admin/okul-listesi">Listeyi aç</a></p>
+      </section>
+
+      <section class="card group">
+        <div class="group-head"><h3>İhtiyaçlar</h3></div>
+        <div class="kpis">
+          <div class="kpi"><strong>{{ o.needs.quantity | number }}</strong><span>Talep edilen adet</span></div>
+          <div class="kpi"><strong>{{ o.needs.fulfilled | number }}</strong><span>Karşılanan</span></div>
+          <div class="kpi"><strong>{{ o.needs.reserved | number }}</strong><span>Yolda / ayrılmış</span></div>
+        </div>
+        <div class="progress" role="img" [attr.aria-label]="'İhtiyaçların yüzde ' + percent(o.needs.fulfilled, o.needs.quantity) + ' karşılandı'">
+          <span class="fill fulfilled" [style.width.%]="percent(o.needs.fulfilled, o.needs.quantity)"></span>
+          <span class="fill reserved" [style.width.%]="percent(o.needs.reserved, o.needs.quantity)"></span>
+        </div>
+        <p class="small muted">%{{ percent(o.needs.fulfilled, o.needs.quantity) }} karşılandı · {{ o.needs.items }} ihtiyaç kalemi</p>
+      </section>
+
+      <section class="card group">
+        <div class="group-head">
+          <h3>Bağışlar</h3>
+          <a routerLink="/admin/kargo">Kargo izleme</a>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><strong>{{ o.donations.total }}</strong><span>Toplam bağış</span></div>
+          <div class="kpi"><strong>{{ o.donations.deliveredItemQuantity | number }}</strong><span>Teslim edilen adet</span></div>
+          <div class="kpi" [class.danger]="o.donations.overdue > 0"><strong>{{ o.donations.overdue }}</strong><span>Gecikmiş</span></div>
+        </div>
+        @if (donationSegments().length) {
+          <div class="stack" role="img" aria-label="Bağış durum dağılımı">
+            @for (s of donationSegments(); track s.key) {
+              <span [class]="'seg seg-' + s.key" [style.width.%]="s.width"></span>
+            }
+          </div>
+          <ul class="legend">
+            @for (s of donationSegments(); track s.key) {
+              <li><span [class]="'dot seg-' + s.key"></span>{{ s.label }} <strong>{{ s.value }}</strong></li>
+            }
+          </ul>
+        }
+        <p class="small muted">{{ o.donations.donors }} farklı bağışçı</p>
+      </section>
+
+      <section class="card group">
+        <div class="group-head">
+          <h3>Mentorluk</h3>
+          <a routerLink="/admin/mentorlar">Mentor raporu</a>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><strong>{{ o.mentoring.completedSessions }}</strong><span>Tamamlanan seans</span></div>
+          <div class="kpi"><strong>{{ o.mentoring.mentorHours }}</strong><span>Mentor saati</span></div>
+          <div class="kpi"><strong>{{ o.mentoring.averageRating !== null ? (o.mentoring.averageRating | number: '1.1-1') : '–' }}</strong><span>Ortalama puan</span></div>
+        </div>
+        <ul class="facts">
+          <li>{{ o.mentoring.verifiedMentors }} onaylı mentor@if (o.mentoring.pendingMentors) {<span class="badge pending">{{ o.mentoring.pendingMentors }} onay bekliyor</span>}</li>
+          <li>{{ o.mentoring.upcomingSessions }} yaklaşan seans · {{ o.mentoring.openSlots }} boş slot</li>
+          @if (o.mentoring.awaitingCompletion) {
+            <li class="warn">{{ o.mentoring.awaitingCompletion }} seans geçti ama tamamlandı işaretlenmedi</li>
+          }
+        </ul>
+      </section>
+    </div>
+
+    <section class="card users">
+      <h3>Kullanıcılar <span class="muted">({{ o.users.total }})</span></h3>
+      <div class="user-split">
+        <span><strong>{{ o.users.donors }}</strong> bağışçı</span>
+        <span><strong>{{ o.users.schoolManagers }}</strong> okul yetkilisi</span>
+        <span><strong>{{ o.users.mentors }}</strong> mentor</span>
+        <span><strong>{{ o.users.admins }}</strong> yönetici</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Okul bazında etkinlik</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Okul</th><th>Durum</th><th class="num">Öğrenci</th><th>İhtiyaç karşılama</th>
+              <th class="num">Aktif bağış</th><th class="num">Teslim</th><th class="num">Mentor seansı</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of o.schoolActivity; track s.id) {
+              <tr>
+                <td>
+                  <div class="school-name">{{ s.name }}</div>
+                  <div class="small muted">{{ s.district }}, {{ s.province }} · {{ s.managerEmail }}</div>
+                </td>
+                <td><span class="badge" [class.verified]="s.status === 'Verified'" [class.pending]="s.status === 'Pending'" [class.status-Cancelled]="s.status === 'Rejected'">{{ statusLabels[s.status] }}</span></td>
+                <td class="num">{{ s.studentCount | number }}</td>
+                <td class="need-cell">
+                  @if (s.needQuantity) {
+                    <div class="progress thin">
+                      <span class="fill fulfilled" [style.width.%]="percent(s.fulfilledQuantity, s.needQuantity)"></span>
+                      <span class="fill reserved" [style.width.%]="percent(s.reservedQuantity, s.needQuantity)"></span>
+                    </div>
+                    <span class="small muted">{{ s.fulfilledQuantity }} / {{ s.needQuantity }}@if (s.reservedQuantity) { · {{ s.reservedQuantity }} yolda}</span>
+                  } @else {
+                    <span class="small muted">İhtiyaç girilmedi</span>
+                  }
+                </td>
+                <td class="num">{{ s.activeDonations }}</td>
+                <td class="num">{{ s.deliveredDonations }}</td>
+                <td class="num">{{ s.completedMentorSessions }}@if (s.mentorSessions > s.completedMentorSessions) {<span class="muted"> +{{ s.mentorSessions - s.completedMentorSessions }}</span>}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="7" class="state">Kayıtlı okul yok.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">Mentor seansı: tamamlanan, artı varsa yaklaşan veya tamamlanma bekleyen.</p>
+    </section>
+  }
+</div>

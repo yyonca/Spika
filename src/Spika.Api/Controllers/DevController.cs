@@ -22,15 +22,22 @@ public class DevController : ControllerBase
         _environment = environment;
     }
 
-    public record DevUserDto(Guid Id, string FullName, string Email, string Role);
+    public record DevUserDto(Guid Id, string FullName, string Email, string Role, string Password, string Note);
 
-    // Giriş sayfasındaki hızlı giriş listesinde yalnızca demo hesapları görünür
-    private static readonly string[] QuickLoginEmails =
+    private record DemoAccount(string Email, string Password, string Note);
+
+    // Giriş sayfasındaki hızlı giriş listesi: DbInitializer'daki demo hesapları, gösterim sırasıyla.
+    // Parolalar yalnızca bu geliştirme listesinde görünür; seed verisindeki parolalarla aynı olmalı.
+    private static readonly DemoAccount[] DemoAccounts =
     [
-        "admin@spika.com",
-        "donor@spika.com",
-        "mentor@gmail.com",
-        "kozakli@spika.com"
+        new("admin@spika.com", "Admin123*", "Okul/mentor onayı, kargo takibi"),
+        new("donor@spika.com", "Donor123*", "Bağış yap, kargo bilgisi gir, iptal et"),
+        new("kozakli@spika.com", "Manager123*", "Gecikmiş bağış, mentorluk seansları"),
+        new("cukurca@spika.com", "Manager123*", "Yolda bağış: K-2026-CKR2TB ile teslim al"),
+        new("dogubayazit@spika.com", "Manager123*", "Kargo bekleyen bağış"),
+        new("patnos@spika.com", "Manager123*", "Onay bekleyen okul"),
+        new("mentor@gmail.com", "Mentor123*", "Onaylı mentor: takvim ve seanslar"),
+        new("can.mentor@gmail.com", "Mentor123*", "Onay bekleyen mentor")
     ];
 
     [HttpGet("users")]
@@ -38,14 +45,19 @@ public class DevController : ControllerBase
     {
         if (!_environment.IsDevelopment()) return NotFound();
 
+        var emails = DemoAccounts.Select(a => a.Email).ToArray();
         var users = await _context.Users
-            .Where(u => QuickLoginEmails.Contains(u.Email))
-            .OrderBy(u => u.Role)
-            .ThenBy(u => u.FullName)
-            .Select(u => new DevUserDto(u.Id, u.FullName, u.Email, u.Role.ToString()))
+            .Where(u => emails.Contains(u.Email))
+            .Select(u => new { u.Id, u.FullName, u.Email, Role = u.Role.ToString() })
             .ToListAsync(cancellationToken);
 
-        return Ok(users);
+        var result = DemoAccounts
+            .Select(a => (Account: a, User: users.FirstOrDefault(u => u.Email == a.Email)))
+            .Where(x => x.User is not null)
+            .Select(x => new DevUserDto(x.User!.Id, x.User.FullName, x.User.Email, x.User.Role, x.Account.Password, x.Account.Note))
+            .ToList();
+
+        return Ok(result);
     }
 
     [HttpPost("login/{id:guid}")]

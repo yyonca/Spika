@@ -1,0 +1,132 @@
+<div class="container">
+  <h2>MEB okul listesi</h2>
+  <p class="muted">
+    SEGE-2022 6. kademe ilçelerdeki ilkokul ve ortaokullar. Bu listedeki okullar MEB e-postasıyla kayıt olduğunda otomatik onaylanır.
+    Fiziki durum bilgileri okulların kendi MEB sitelerindeki beyanıdır; boş alan "bilgi yok" demektir.
+  </p>
+
+  <div class="card filters">
+    <div class="field">
+      <label for="district">İlçe</label>
+      <select id="district" class="control" [(ngModel)]="districtKey" (ngModelChange)="reload()">
+        <option value="">Tüm ilçeler</option>
+        @for (p of provinces(); track p.province) {
+          <optgroup [label]="p.province">
+            @for (d of p.districts; track d.district) {
+              <option [value]="d.province + '|' + d.district">{{ d.district }} ({{ d.schools }})</option>
+            }
+          </optgroup>
+        }
+      </select>
+    </div>
+    <div class="field grow">
+      <label for="search">Ara</label>
+      <input id="search" type="search" class="control" [(ngModel)]="search" (input)="onSearch()" placeholder="Okul adı ya da kurum kodu" />
+    </div>
+    <div class="field">
+      <label for="registered">Spika kaydı</label>
+      <select id="registered" class="control" [(ngModel)]="registered" (ngModelChange)="reload()">
+        <option [ngValue]="null">Tümü</option>
+        <option [ngValue]="true">Kayıtlı</option>
+        <option [ngValue]="false">Kayıtsız</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="sort">Sıralama</label>
+      <select id="sort" class="control" [(ngModel)]="sort" (ngModelChange)="reload()">
+        <option value="sege">En az gelişmiş ilçe</option>
+        <option value="students">Öğrenci sayısı</option>
+        <option value="name">Okul adı</option>
+      </select>
+    </div>
+    <div class="checks">
+      <label><input type="checkbox" [(ngModel)]="noInternet" (ngModelChange)="reload()" /> İnterneti yok</label>
+      <label><input type="checkbox" [(ngModel)]="noComputerLab" (ngModelChange)="reload()" /> BT sınıfı yok</label>
+    </div>
+  </div>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  @if (data(); as d) {
+    <div class="summary">
+      <div class="card kpi"><strong>{{ d.summary.schools | number }}</strong><span>Okul</span></div>
+      <div class="card kpi"><strong>{{ d.summary.students | number }}</strong><span>Öğrenci (MEB beyanı)</span></div>
+      <div class="card kpi"><strong>{{ d.summary.registered }}</strong><span>Spika'ya kayıtlı</span></div>
+      <div class="card kpi"><strong>%{{ percent(d.summary.withoutInternet, d.summary.schools) }}</strong><span>İnterneti yok ({{ d.summary.withoutInternet }})</span></div>
+      <div class="card kpi"><strong>%{{ percent(d.summary.withoutComputerLab, d.summary.schools) }}</strong><span>BT sınıfı yok ({{ d.summary.withoutComputerLab }})</span></div>
+      <div class="card kpi"><strong>%{{ percent(d.summary.withoutLibrary, d.summary.schools) }}</strong><span>Kütüphanesi yok ({{ d.summary.withoutLibrary }})</span></div>
+    </div>
+
+    <section class="card" [class.dim]="loading()">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Okul</th>
+              <th>İlçe</th>
+              <th class="num">Öğrenci</th>
+              <th class="num">Öğretmen</th>
+              <th class="num">Derslik</th>
+              <th>İnternet</th>
+              <th class="num">BT sınıfı</th>
+              <th class="num">Kitap</th>
+              <th class="num">İlçeye km</th>
+              <th>Spika</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of d.items; track s.institutionCode) {
+              <tr>
+                <td>
+                  <div class="name">
+                    @if (s.sourceUrl) {
+                      <a [href]="s.sourceUrl" target="_blank" rel="noopener" [title]="'MEB sayfası: ' + s.name">{{ s.name }}</a>
+                    } @else {
+                      {{ s.name }}
+                    }
+                  </div>
+                  <div class="small muted">{{ typeLabel(s.type) }} · {{ s.institutionCode }}@if (s.isLocationApproximate) { · <span title="Okulun konumu yok; ilçe ortalaması kullanıldı">yaklaşık konum</span>}</div>
+                </td>
+                <td>{{ s.district }}<div class="small muted">{{ s.province }}@if (s.segeRank) { · SEGE {{ s.segeRank }}}</div></td>
+                <td class="num">{{ s.studentCount ?? '–' }}</td>
+                <td class="num">{{ s.teacherCount ?? '–' }}</td>
+                <td class="num">{{ s.classroomCount ?? '–' }}</td>
+                <td>
+                  @if (s.hasInternet) {
+                    <span class="small">{{ s.internet }}</span>
+                  } @else {
+                    <span class="badge status-Cancelled">Yok</span>
+                  }
+                </td>
+                <td class="num">@if (s.computerLabCount) { {{ s.computerLabCount }} } @else { <span class="badge status-Cancelled">Yok</span> }</td>
+                <td class="num">{{ s.bookCount ?? '–' }}</td>
+                <td class="num">{{ s.distanceToDistrictKm ?? '–' }}</td>
+                <td>
+                  @if (s.registeredSchoolId) {
+                    <span class="badge verified">Kayıtlı</span>
+                  } @else {
+                    <span class="muted small">Kayıtsız</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr><td colspan="10" class="state">Filtrelere uyan okul yok.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (d.totalCount > d.pageSize) {
+        <nav class="pager" aria-label="Sayfalar">
+          <button type="button" class="btn secondary small-btn" [disabled]="page <= 1" (click)="goTo(page - 1)">← Önceki</button>
+          <span class="muted small">Sayfa {{ page }} / {{ totalPages() }} · {{ d.totalCount | number }} okul</span>
+          <button type="button" class="btn secondary small-btn" [disabled]="page >= totalPages()" (click)="goTo(page + 1)">Sonraki →</button>
+        </nav>
+      }
+    </section>
+  } @else if (loading()) {
+    <p class="state">Yükleniyor...</p>
+  }
+</div>

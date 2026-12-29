@@ -22,4 +22,13 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!-- MEB okul listesi (tools/okul-veri/okul_topla.py çıktısıyla aynı sütunlar). Gerçek veri meb-okullar.csv
+       yalnızca yerelde durur ve .gitignore'dadır; yoksa repodaki uydurma örnek meb-okullar.ornek.csv gömülür. -->
+  <ItemGroup Condition="Exists('Persistence/SeedData/meb-okullar.csv')">
+    <EmbeddedResource Include="Persistence/SeedData/meb-okullar.csv" LogicalName="Spika.SeedData.meb-okullar.csv" />
+  </ItemGroup>
+  <ItemGroup Condition="!Exists('Persistence/SeedData/meb-okullar.csv')">
+    <EmbeddedResource Include="Persistence/SeedData/meb-okullar.ornek.csv" LogicalName="Spika.SeedData.meb-okullar.csv" />
+  </ItemGroup>
+
 </Project>

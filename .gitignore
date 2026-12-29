@@ -480,3 +480,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Gerçek MEB okul verisi repoya girmez (repo public). Uygulama yoksa SeedData/meb-okullar.ornek.csv'yi kullanır.
+src/Spika.Infrastructure/Persistence/SeedData/meb-okullar.csv
+tools/okul-veri/data/

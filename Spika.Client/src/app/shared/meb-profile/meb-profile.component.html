@@ -1,0 +1,24 @@
+<section class="card meb" aria-labelledby="meb-title">
+  <div class="head">
+    <h3 id="meb-title">MEB'e göre okul</h3>
+    @if (profile().segeRank) {
+      <span class="sege" title="SEGE-2022 ilçe sıralaması: 973 ilçe içinde sosyo-ekonomik gelişmişlik sırası">
+        İlçesi gelişmişlikte {{ profile().segeRank }}. / 973
+      </span>
+    }
+  </div>
+  <dl>
+    @for (f of facts(); track f.label) {
+      <div class="row" [class.lacking]="f.lacking">
+        <dt>{{ f.label }}</dt>
+        <dd>{{ f.value }}</dd>
+      </div>
+    }
+  </dl>
+  <p class="source">
+    Kaynak: okulun MEB sitesindeki beyanı@if (profile().fetchedOn) {, {{ profile().fetchedOn | date: 'd MMMM y' }}}.
+    @if (profile().sourceUrl) {
+      <a [href]="profile().sourceUrl" target="_blank" rel="noopener">MEB sayfasını aç</a>
+    }
+  </p>
+</section>

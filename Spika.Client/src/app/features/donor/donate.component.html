@@ -5,15 +5,31 @@
     <p class="state">Yükleniyor...</p>
   } @else if (loadError()) {
     <div class="state error"><p>{{ loadError() }}</p></div>
-  } @else if (packageCode(); as code) {
+  } @else if (result(); as r) {
     <section class="card success">
       <span class="badge verified">Bağışın oluşturuldu</span>
       <h2>Teşekkürler!</h2>
-      <p class="muted">Paket kodun aşağıda. Paketin üzerine bu kodu yaz; depo ve okul teslim alırken bu kodla doğrular.</p>
-      <p class="package-code" aria-label="Paket kodu">{{ code }}</p>
-      <p class="muted small">{{ school()?.name }} · {{ totalQuantity() }} ürün · {{ deliveryLabel() }}</p>
+      <p class="muted">Paket kodun aşağıda. Bu kodu kutunun üzerine okunaklı şekilde yaz; okul teslim alırken kutudan okuyup girer.</p>
+      <p class="package-code" aria-label="Paket kodu">{{ r.packageCode }}</p>
+
+      <div class="ship-to">
+        <p class="muted small">Gönderim adresi</p>
+        <p class="ship-to-name">{{ r.schoolName }}</p>
+        <p>{{ r.shippingAddress }}</p>
+        <button type="button" class="btn secondary small-btn" (click)="copyAddress(r.schoolName + ', ' + r.shippingAddress)">
+          {{ copied() ? 'Kopyalandı' : 'Adresi kopyala' }}
+        </button>
+      </div>
+
+      <ol class="next-steps">
+        <li>Paket kodunu kutunun üzerine yaz.</li>
+        <li>Paketi istediğin kargo firmasıyla yukarıdaki adrese gönder.</li>
+        <li>Kargo fişindeki takip numarasını <a routerLink="/bagisci/bagislarim">Bağışlarım</a> sayfasından gir.</li>
+      </ol>
+      <p class="muted small">{{ totalQuantity() }} ürün · 30 gün içinde kargoya verilmeyen bağış otomatik iptal edilir.</p>
       <div class="success-actions">
-        <a routerLink="/bagisci/okullar" class="btn">Okullara dön</a>
+        <a routerLink="/bagisci/bagislarim" class="btn">Bağışlarıma git</a>
+        <a routerLink="/bagisci/okullar" class="btn secondary">Okullara dön</a>
       </div>
     </section>
   } @else if (school(); as s) {
@@ -21,6 +37,10 @@
       <h2>{{ s.name }}</h2>
       <p class="muted">{{ typeLabel(s.type) }} · {{ s.province }}, {{ s.district }} · {{ s.studentCount }} öğrenci</p>
     </header>
+
+    @if (s.meb) {
+      <app-meb-profile class="meb-block" [profile]="s.meb" />
+    }
 
     <div class="grid">
       <div class="steps">
@@ -69,17 +89,12 @@
         </section>
 
         <section class="card">
-          <h3><span class="step-no">2</span> Teslim yöntemi</h3>
-          <div class="methods" role="radiogroup" aria-label="Teslim yöntemi">
-            @for (m of deliveryMethods; track m.value) {
-              <label class="method" [class.selected]="deliveryMethod() === m.value">
-                <input type="radio" name="delivery" [value]="m.value" [checked]="deliveryMethod() === m.value" (change)="deliveryMethod.set(m.value)" />
-                <span>
-                  <strong>{{ m.label }}</strong>
-                  <span class="muted small">{{ m.description }}</span>
-                </span>
-              </label>
-            }
+          <h3><span class="step-no">2</span> Teslimat</h3>
+          <p class="muted small">Paketi kargoyla doğrudan okulun adresine gönderirsin; arada depo yoktur. Kargo firmasını sen seçersin.</p>
+          <div class="ship-to">
+            <p class="muted small">Gönderim adresi</p>
+            <p class="ship-to-name">{{ s.name }}</p>
+            <p>{{ s.address }}</p>
           </div>
           <label class="check">
             <input type="checkbox" [checked]="isAnonymous()" (change)="onAnonymousChange($event)" />
@@ -103,7 +118,7 @@
               </li>
             }
           </ul>
-          <p class="muted small">Teslim: {{ deliveryLabel() }}@if (isAnonymous()) { · Anonim }</p>
+          <p class="muted small">Kargoyla okula@if (isAnonymous()) { · Anonim }</p>
         } @else {
           <p class="muted small">Henüz ürün seçmedin. Soldaki listeden adet belirle.</p>
         }
@@ -116,8 +131,8 @@
         </button>
 
         <div class="info-box small">
-          <strong>Bağışın nereye gidiyor?</strong>
-          Paket depoda kontrol edilir, rotaya eklenir ve okul teslim aldığında paket koduyla onaylanır.
+          <strong>Sonra ne olacak?</strong>
+          Onaydan sonra bir paket kodu alırsın. Kodu kutuya yazıp paketi kargoyla okula gönderirsin; okul kutudaki kodu girerek teslim aldığını onaylar.
         </div>
       </aside>
     </div>

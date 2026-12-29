@@ -1,0 +1,117 @@
+<div class="container">
+  <header class="page-head">
+    <h2>Gelen bağışlar</h2>
+    <p class="muted">Paket okulunuza ulaştığında kutunun üzerindeki paket kodunu girip teslim alın. Koşullara uymayan paketi gerekçe yazarak reddedebilirsiniz.</p>
+  </header>
+
+  @if (message()) {
+    <p class="form-success">{{ message() }}</p>
+  }
+
+  @if (loading() && !donations().length) {
+    <p class="state">Yükleniyor...</p>
+  } @else if (loadError()) {
+    <div class="state error">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="btn secondary" (click)="load()">Tekrar dene</button>
+    </div>
+  } @else if (!donations().length) {
+    <div class="card state"><p>Henüz okulunuza bağış yapılmadı.</p></div>
+  } @else {
+    <h3 class="group-title">Yolda olanlar ({{ waiting().length }})</h3>
+    @for (d of waiting(); track d.id) {
+      <article class="card donation">
+        <div class="donation-head">
+          <div>
+            <strong>{{ d.donorName }}</strong>
+            <span class="badge" [class]="'badge status-' + d.status">{{ statusLabel(d.status) }}</span>
+          </div>
+          <span class="muted small">Bağış tarihi: {{ d.createdAt | date: 'd MMM y' }}</span>
+        </div>
+
+        <p class="items">
+          @for (item of d.items; track $index) {
+            {{ item.quantity }} × {{ item.itemName }} ({{ conditionLabel(item.condition) }})@if (!$last) {, }
+          }
+        </p>
+        <p class="muted small">
+          @if (d.trackingNumber) {
+            {{ cargoLabel(d.cargoCompany) }} · {{ d.trackingNumber }} · {{ d.shippedAt | date: 'd MMM' }} tarihinde kargoya verildi
+          } @else {
+            Bağışçı henüz takip numarası girmedi. Paket elinize ulaştıysa yine de kodla teslim alabilirsiniz.
+          }
+        </p>
+
+        <div class="respond">
+          <div class="field code-field">
+            <label [for]="'code-' + d.id">Kutudaki paket kodu</label>
+            <input [id]="'code-' + d.id" class="control mono" placeholder="K-2026-XXXXXX" maxlength="50" autocomplete="off"
+                   [(ngModel)]="codes[d.id]" />
+          </div>
+          @if (rejecting() !== d.id) {
+            <div class="actions">
+              <button type="button" class="btn success small-btn" [disabled]="busyId() === d.id || !codeFor(d)" (click)="receive(d)">
+                {{ busyId() === d.id ? 'Kaydediliyor...' : 'Teslim aldım' }}
+              </button>
+              <button type="button" class="btn danger-outline small-btn" [disabled]="busyId() === d.id" (click)="startReject(d)">Reddet</button>
+            </div>
+          }
+        </div>
+
+        @if (rejecting() === d.id) {
+          <div class="reject-box">
+            <div class="field">
+              <label [for]="'reason-' + d.id">Reddetme gerekçesi</label>
+              <textarea [id]="'reason-' + d.id" class="control" rows="3" maxlength="500"
+                        placeholder="Örn. ürünler kullanılmış ve eksik parçalı geldi" [(ngModel)]="reasons[d.id]"></textarea>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn danger-outline small-btn"
+                      [disabled]="busyId() === d.id || !codeFor(d) || (reasons[d.id] ?? '').trim().length < 5"
+                      (click)="reject(d)">Reddi onayla</button>
+              <button type="button" class="btn secondary small-btn" (click)="rejecting.set(null)">Vazgeç</button>
+            </div>
+          </div>
+        }
+
+        @for (e of errorsFor(d); track e) {
+          <p class="form-error">{{ e }}</p>
+        }
+      </article>
+    } @empty {
+      <p class="muted">Yolda olan bağış yok.</p>
+    }
+
+    @if (done().length) {
+      <h3 class="group-title">Geçmiş</h3>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr><th>Bağışçı</th><th>Ürünler</th><th>Durum</th><th>Tarih</th></tr>
+            </thead>
+            <tbody>
+              @for (d of done(); track d.id) {
+                <tr>
+                  <td>{{ d.donorName }}</td>
+                  <td class="small">
+                    @for (item of d.items; track $index) {
+                      {{ item.quantity }} × {{ item.itemName }}@if (!$last) {, }
+                    }
+                  </td>
+                  <td>
+                    <span class="badge" [class]="'badge status-' + d.status">{{ statusLabel(d.status) }}</span>
+                    @if (finalReason(d); as reason) {
+                      <div class="muted small">{{ reason }}</div>
+                    }
+                  </td>
+                  <td class="small">{{ (d.deliveredAt ?? d.history.at(-1)?.changedAt) | date: 'd MMM y' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+</div>

@@ -22,10 +22,25 @@ public class DonationConfiguration : IEntityTypeConfiguration<Donation>
             .HasConversion<string>()
             .HasMaxLength(50);
 
-        builder.Property(u => u.DeliveryMethod)
-            .IsRequired()
+        builder.Property(u => u.CargoCompany)
             .HasConversion<string>()
             .HasMaxLength(50);
+
+        builder.Property(u => u.TrackingNumber)
+            .HasMaxLength(50);
+
+        builder.Property(u => u.TrackingCheck)
+            .IsRequired()
+            .HasConversion<string>()
+            .HasMaxLength(20);
+
+        builder.HasOne(u => u.TrackingCheckedBy)
+            .WithMany()
+            .HasForeignKey(u => u.TrackingCheckedById)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Gecikme ve otomatik iptal sorguları duruma ve oluşturulma tarihine göre süzer
+        builder.HasIndex(u => new { u.Status, u.CreatedAt });
 
         builder.Property(u => u.Version)
             .IsRowVersion();

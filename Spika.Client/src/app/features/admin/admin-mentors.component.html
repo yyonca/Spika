@@ -1,0 +1,106 @@
+<div class="container">
+  <h2>Mentorlar</h2>
+  <p class="muted">Her mentorun açtığı slotlar, yaptığı seanslar, ulaştığı okullar ve aldığı puanlar. Seans geçmişi için satıra tıkla.</p>
+
+  @if (error()) {
+    <p class="form-error">{{ error() }}</p>
+  }
+
+  @if (loading()) {
+    <p class="state">Yükleniyor...</p>
+  } @else {
+    <div class="card summary">
+      <div class="kpi"><strong>{{ totals().verified }}<small>/{{ totals().mentors }}</small></strong><span>Onaylı mentor</span></div>
+      <div class="kpi"><strong>{{ totals().hours }}</strong><span>Toplam mentor saati</span></div>
+      <div class="kpi"><strong>{{ totals().completed }}</strong><span>Tamamlanan seans</span></div>
+      <div class="kpi"><strong>{{ totals().upcoming }}</strong><span>Yaklaşan seans</span></div>
+      <div class="kpi"><strong>{{ totals().slots }}</strong><span>Açılan slot</span></div>
+      <div class="kpi"><strong>{{ totals().schools }}</strong><span>Ulaşılan okul</span></div>
+      <div class="kpi"><strong>{{ totals().rating !== null ? (totals().rating | number: '1.1-1') : '–' }}</strong><span>Ortalama puan</span></div>
+    </div>
+
+    @if (totals().awaiting) {
+      <p class="notice">{{ totals().awaiting }} seansın saati geçti ama mentor henüz tamamlandı olarak işaretlemedi.</p>
+    }
+
+    <section class="card">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Mentor</th>
+              <th>Uzmanlık</th>
+              <th class="num">Saat</th>
+              <th class="num">Tamamlanan</th>
+              <th class="num">Yaklaşan</th>
+              <th class="num">Slot (boş / boş geçen)</th>
+              <th class="num">Okul</th>
+              <th class="num">Puan</th>
+              <th>Son seans</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of mentors(); track m.mentorId) {
+              <tr class="row" [class.open]="expandedId() === m.mentorId" (click)="toggle(m.mentorId)">
+                <td>
+                  <button type="button" class="link-btn" [attr.aria-expanded]="expandedId() === m.mentorId" (click)="$event.stopPropagation(); toggle(m.mentorId)">
+                    <span class="caret" aria-hidden="true">{{ expandedId() === m.mentorId ? '▾' : '▸' }}</span>{{ m.fullName }}
+                  </button>
+                  <div class="small muted">{{ m.email }}</div>
+                  @if (!m.isVerified) {
+                    <a class="badge pending" routerLink="/admin/dogrulama" (click)="$event.stopPropagation()">Onay bekliyor</a>
+                  }
+                </td>
+                <td>{{ m.expertise }}<div class="small muted">{{ m.gradeLevels }}</div></td>
+                <td class="num">{{ m.totalHours }}</td>
+                <td class="num">{{ m.completedSessions }}@if (m.awaitingCompletion) {<span class="warn" title="Saati geçmiş, tamamlanmamış"> +{{ m.awaitingCompletion }}</span>}</td>
+                <td class="num">{{ m.upcomingSessions }}</td>
+                <td class="num">{{ m.slotsOffered }} <span class="muted">({{ m.openSlots }} / {{ m.expiredSlots }})</span></td>
+                <td class="num">{{ m.schoolsServed }}</td>
+                <td class="num">
+                  @if (m.averageRating !== null) {
+                    {{ m.averageRating | number: '1.1-1' }} <span class="muted">({{ m.reviewCount }})</span>
+                  } @else { <span class="muted">–</span> }
+                </td>
+                <td>{{ m.lastSessionAt ? (m.lastSessionAt | date: 'd MMM y') : '–' }}</td>
+              </tr>
+              @if (expandedId() === m.mentorId) {
+                <tr class="detail">
+                  <td colspan="9">
+                    @if (m.sessions.length) {
+                      <table class="sessions">
+                        <thead>
+                          <tr><th>Tarih</th><th>Okul</th><th>Konu</th><th>Durum</th><th>Değerlendirme</th></tr>
+                        </thead>
+                        <tbody>
+                          @for (s of m.sessions; track s.reservationId) {
+                            <tr>
+                              <td class="nowrap">{{ s.startTime | date: 'd MMM y, HH:mm' }}–{{ s.endTime | date: 'HH:mm' }}</td>
+                              <td>{{ s.schoolName }}<div class="small muted">{{ s.district }}, {{ s.province }}</div></td>
+                              <td>{{ s.topic }}</td>
+                              <td><span [class]="'badge state-' + s.state">{{ stateLabels[s.state] }}</span></td>
+                              <td>
+                                @if (s.rating !== null) {
+                                  <span class="stars" [attr.aria-label]="s.rating + ' / 5'">{{ stars(s.rating) }}</span>
+                                  @if (s.comment) {<div class="small comment">“{{ s.comment }}”</div>}
+                                } @else { <span class="muted">–</span> }
+                              </td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    } @else {
+                      <p class="small muted empty">Henüz rezerve edilmiş seans yok. {{ m.openSlots }} boş slotu var.</p>
+                    }
+                  </td>
+                </tr>
+              }
+            } @empty {
+              <tr><td colspan="9" class="state">Kayıtlı mentor yok.</td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>

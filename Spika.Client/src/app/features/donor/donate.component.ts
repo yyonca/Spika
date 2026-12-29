@@ -3,15 +3,9 @@ import { RouterLink } from '@angular/router';
 import { SchoolService } from '../../core/services/school.service';
 import { DonationService } from '../../core/services/donation.service';
 import { getErrorMessages } from '../../core/utils/http-error';
-import {
-  DELIVERY_METHODS,
-  ITEM_CONDITIONS,
-  Need,
-  SchoolDetail,
-  needCategoryLabel,
-  remainingQuantity,
-  schoolTypeLabel
-} from '../../core/models/school.models';
+import { Need, SchoolDetail, needCategoryLabel, remainingQuantity, schoolTypeLabel } from '../../core/models/school.models';
+import { CreateDonationResult, ITEM_CONDITIONS } from '../../core/models/donation.models';
+import { MebProfileComponent } from '../../shared/meb-profile/meb-profile.component';
 
 interface Selection {
   quantity: number;
@@ -21,7 +15,7 @@ interface Selection {
 // Bağışçı bir okulun henüz karşılanmamış ihtiyaçlarından seçip bağış oluşturur
 @Component({
   selector: 'app-donate',
-  imports: [RouterLink],
+  imports: [RouterLink, MebProfileComponent],
   templateUrl: './donate.component.html',
   styleUrl: './donate.component.css'
 })
@@ -32,7 +26,6 @@ export class DonateComponent implements OnInit {
   // Rota parametresi (withComponentInputBinding)
   id = input.required<string>();
 
-  readonly deliveryMethods = DELIVERY_METHODS;
   readonly conditions = ITEM_CONDITIONS;
   readonly categoryLabel = needCategoryLabel;
   readonly typeLabel = schoolTypeLabel;
@@ -43,12 +36,12 @@ export class DonateComponent implements OnInit {
   loadError = signal<string | null>(null);
 
   selections = signal<Record<string, Selection>>({});
-  deliveryMethod = signal(0);
   isAnonymous = signal(false);
 
   submitting = signal(false);
   submitErrors = signal<string[]>([]);
-  packageCode = signal<string | null>(null);
+  result = signal<CreateDonationResult | null>(null);
+  copied = signal(false);
 
   // Yalnızca bağışlanabilir miktarı kalan ihtiyaçlar listelenir
   openNeeds = computed(() => (this.school()?.needs ?? []).filter(n => remainingQuantity(n) > 0));
@@ -115,8 +108,11 @@ export class DonateComponent implements OnInit {
     return this.conditions.find(c => c.value === value)?.label ?? '';
   }
 
-  deliveryLabel() {
-    return this.deliveryMethods.find(m => m.value === this.deliveryMethod())?.label ?? '';
+  copyAddress(text: string) {
+    navigator.clipboard?.writeText(text).then(() => {
+      this.copied.set(true);
+      setTimeout(() => this.copied.set(false), 2000);
+    });
   }
 
   submit() {
@@ -127,7 +123,6 @@ export class DonateComponent implements OnInit {
     this.submitErrors.set([]);
     this.donationService.create({
       schoolId: school.id,
-      deliveryMethod: this.deliveryMethod(),
       isAnonymous: this.isAnonymous(),
       items: this.selectedItems().map(item => ({
         needId: item.need.id,
@@ -137,7 +132,7 @@ export class DonateComponent implements OnInit {
     }).subscribe({
       next: res => {
         this.submitting.set(false);
-        this.packageCode.set(res.packageCode);
+        this.result.set(res);
       },
       error: (err: unknown) => {
         this.submitting.set(false);

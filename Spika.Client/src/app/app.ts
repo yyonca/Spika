@@ -25,11 +25,15 @@ export class App {
   // "soon" işaretli sayfalar şemasal önizlemedir; henüz veri bağlı değil
   protected readonly navLinks: Record<string, NavLink[]> = {
     Admin: [
+      { path: '/admin/genel', label: 'Genel bakış' },
+      { path: '/admin/mentorlar', label: 'Mentorlar' },
+      { path: '/admin/okul-listesi', label: 'MEB okul listesi' },
       { path: '/admin/dogrulama', label: 'Doğrulama' },
-      { path: '/admin/lojistik', label: 'Lojistik', soon: true }
+      { path: '/admin/kargo', label: 'Kargo izleme' }
     ],
     SchoolManager: [
       { path: '/okul/panel', label: 'Okul paneli' },
+      { path: '/okul/bagislar', label: 'Gelen bağışlar' },
       { path: '/okul/mentorluk', label: 'Mentorluk' }
     ],
     Mentor: [
@@ -38,7 +42,7 @@ export class App {
     ],
     Donor: [
       { path: '/bagisci/okullar', label: 'Okullar' },
-      { path: '/bagisci/kargo', label: 'Kargo takibi', soon: true }
+      { path: '/bagisci/bagislarim', label: 'Bağışlarım' }
     ]
   };
 

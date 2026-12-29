@@ -20,8 +20,9 @@ public class RegisterCommandValidator : AbstractValidator<RegisterCommand>
             .NotEmpty().WithMessage("Parola zorunludur.")
             .MinimumLength(6).WithMessage("Parola en az 6 karakter olmalıdır.");
 
-        // Rapor Kuralı: Admin rolü kayıt ekranından seçilemez
+        // Genel kayıt yalnızca bağışçı içindir. Okul yetkilisi MEB kontrolünden geçen register-school ile,
+        // mentor profil bilgileriyle register-mentor ile kayıt olur; admin kayıt ekranından açılamaz.
         RuleFor(x => x.Request.Role)
-            .NotEqual(UserRole.Admin).WithMessage("Kayıt sırasında admin rolü seçilemez.");
+            .Equal(UserRole.Donor).WithMessage("Bu kayıt formu yalnızca bağışçılar içindir. Okul ve mentor kaydı için ilgili sekmeyi kullanın.");
     }
 }

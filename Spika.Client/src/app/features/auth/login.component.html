@@ -7,7 +7,7 @@
     </div>
   </div>
   <div class="form-side">
-    <div class="card">
+    <div class="card" [class.wide]="devUsers().length">
       <h2>Giriş yap</h2>
       <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
         <div class="mb">
@@ -27,13 +27,22 @@
 
       @if (devUsers().length) {
         <div class="dev-users">
-          <h3>Hızlı giriş <span>(geliştirme)</span></h3>
-          @for (user of devUsers(); track user.id) {
-            <button type="button" class="dev-user" (click)="quickLogin(user)">
-              <span class="dev-name">{{ user.fullName }}</span>
-              <span class="dev-meta">{{ user.email }} · {{ roleLabels[user.role] || user.role }}</span>
-            </button>
-          }
+          <h3>Test hesapları <span>(geliştirme)</span></h3>
+          <p class="dev-hint">Karta tıkla, doğrudan giriş yap. "Forma yaz" parolayla girişi dener.</p>
+          <div class="dev-grid">
+            @for (user of devUsers(); track user.id) {
+              <div class="dev-user">
+                <button type="button" class="dev-main" (click)="quickLogin(user)" [title]="user.email + ' · ' + user.password">
+                  <span class="dev-role">{{ roleLabels[user.role] || user.role }}</span>
+                  <span class="dev-name">{{ user.fullName }}</span>
+                  <span class="dev-meta">{{ user.email }}</span>
+                  <span class="dev-meta">{{ user.password }}</span>
+                  <span class="dev-note">{{ user.note }}</span>
+                </button>
+                <button type="button" class="dev-fill" (click)="fillForm(user)" [attr.aria-label]="user.email + ' bilgilerini forma yaz'">Forma yaz</button>
+              </div>
+            }
+          </div>
         </div>
       }
     </div>

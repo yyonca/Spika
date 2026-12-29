@@ -33,7 +33,6 @@ public static class NeedScoreCalculator
     private static readonly DonationStatus[] NotCountedStatuses =
     [
         DonationStatus.Cancelled,
-        DonationStatus.RejectedAtWarehouse,
         DonationStatus.RejectedBySchool
     ];
 

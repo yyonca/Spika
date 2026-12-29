@@ -10,6 +10,11 @@ public class DonationStatusHistoryConfiguration : IEntityTypeConfiguration<Donat
     {
         builder.HasKey(u => u.Id);
 
+        // Id uygulamada atanır; böylece izlenen bir bağışın StatusHistories koleksiyonuna eklenen yeni kayıt
+        // EF tarafından güncelleme değil ekleme olarak algılanır (Donation.ChangeStatus bu yolla yazar)
+        builder.Property(u => u.Id)
+            .ValueGeneratedNever();
+
         builder.Property(u => u.OldStatus)
             .IsRequired()
             .HasConversion<string>()

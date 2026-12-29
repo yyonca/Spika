@@ -14,3 +14,12 @@
 .switch-link { text-align: center; margin-top: 1rem; font-size: 0.9rem; }.hint { font-size: 0.8rem; color: #64748b; margin: -0.25rem 0 0.75rem; }
 .role-tabs button { min-height: 44px; }
 .submit-btn { min-height: 44px; }
+
+.meb-lookup:empty { display: none; }
+.meb-status { font-size: 0.85rem; margin: 0.35rem 0 0; }
+.meb-card { display: flex; flex-direction: column; gap: 0.15rem; margin-top: 0.5rem; padding: 0.6rem 0.75rem; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; font-size: 0.85rem; }
+.meb-card strong { font-size: 0.95rem; }
+.meb-card span { color: #475569; }
+.meb-card .meb-note { color: #15803d; }
+.meb-card.taken { background: #fef2f2; border-color: #fecaca; }
+.meb-card.taken .meb-note { color: #b91c1c; }

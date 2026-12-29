@@ -10,14 +10,10 @@ export interface SchoolFilters {
   type?: number | null;
 }
 
+// Okulun adı, türü, il/ilçesi ve konumu backend'de MEB listesinden alınır
 export interface CreateSchoolRequest {
-  name: string;
-  type: number;
   studentCount: number;
-  province: string;
-  district: string;
-  latitude: number;
-  longitude: number;
+  address: string;
 }
 
 @Injectable({ providedIn: 'root' })

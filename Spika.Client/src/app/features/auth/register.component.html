@@ -10,30 +10,62 @@
 
     <form [formGroup]="form" (ngSubmit)="onSubmit()">
       <div class="field"><label>Ad Soyad</label><input formControlName="fullName" class="control" /></div>
-      <div class="field"><label>E-posta</label><input type="email" formControlName="email" class="control" /></div>
+      @if (selectedRole() === 'SchoolManager') {
+        <div class="field">
+          <label for="email">Okulun MEB e-posta adresi</label>
+          <input id="email" type="email" formControlName="email" class="control" placeholder="kurumkodu@meb.k12.tr" autocomplete="email" />
+          @if (form.controls.email.touched && form.controls.email.hasError('pattern')) {
+            <p class="form-error">Okulunuzun kurum koduyla açılmış MEB adresini girin, örn. 123456&#64;meb.k12.tr</p>
+          }
+          <div class="meb-lookup" aria-live="polite">
+            @switch (mebLookup().state) {
+              @case ('loading') {
+                <p class="meb-status muted">Okul MEB listesinde aranıyor...</p>
+              }
+              @case ('found') {
+                @if (mebLookup(); as l) {
+                  @if (l.state === 'found') {
+                    <div class="meb-card" [class.taken]="l.school.isRegistered">
+                      <strong>{{ l.school.name }}</strong>
+                      <span>{{ typeLabel(l.school.type) }} · {{ l.school.district }}, {{ l.school.province }}</span>
+                      @if (l.school.isRegistered) {
+                        <span class="meb-note">Bu okul Spika'ya zaten kayıtlı. Okulunuzun hesabına erişemiyorsanız bizimle iletişime geçin.</span>
+                      } @else {
+                        <span class="meb-note">Okulunuz destek verdiğimiz okullar arasında; kaydınız hemen onaylanacak.</span>
+                      }
+                    </div>
+                  }
+                }
+              }
+              @case ('error') {
+                @if (mebLookup(); as l) {
+                  @if (l.state === 'error') {
+                    <p class="form-error">{{ l.message }}</p>
+                  }
+                }
+              }
+            }
+          </div>
+        </div>
+      } @else {
+        <div class="field"><label>E-posta</label><input type="email" formControlName="email" class="control" /></div>
+      }
       <div class="field"><label>Parola</label><input type="password" formControlName="password" class="control" /></div>
 
       @if (selectedRole() === 'SchoolManager') {
         <div class="role-box">
           <h3>Okul Başvuru Detayları</h3>
-          <div class="field"><label>Okul Adı</label><input formControlName="schoolName" class="control" /></div>
-          <div class="field"><label>Okul Türü</label>
-            <select formControlName="schoolType" class="control">
-              @for (t of schoolTypes; track t.value) {
-                <option [ngValue]="t.value">{{ t.label }}</option>
-              }
-            </select>
+          <p class="hint">
+            Okulunuz MEB kurum kodundan doğrulanır; adı, türü, il/ilçesi ve konumu MEB kayıtlarından alınır.
+            Spika şu an sosyo-ekonomik gelişmişliği en düşük ilçelerdeki (SEGE-2022 6. kademe) okullara hizmet veriyor;
+            okulunuz bu listedeyse kaydınız hemen onaylanır.
+          </p>
+          <div class="field"><label for="studentCount">Güncel öğrenci sayısı</label><input id="studentCount" type="number" min="1" formControlName="studentCount" class="control" /></div>
+          <div class="field">
+            <label for="address">Kargo için açık adres</label>
+            <textarea id="address" formControlName="address" class="control" rows="2" maxlength="500" placeholder="Mahalle, cadde/sokak, bina no, posta kodu"></textarea>
           </div>
-          <div class="field"><label>Öğrenci Sayısı</label><input type="number" formControlName="studentCount" class="control" /></div>
-          <div class="row">
-            <div class="field"><label>İl</label><input formControlName="province" class="control" /></div>
-            <div class="field"><label>İlçe</label><input formControlName="district" class="control" /></div>
-          </div>
-          <div class="row">
-            <div class="field"><label>Enlem</label><input type="number" step="0.0001" formControlName="latitude" class="control" /></div>
-            <div class="field"><label>Boylam</label><input type="number" step="0.0001" formControlName="longitude" class="control" /></div>
-          </div>
-          <p class="hint">Konumu OpenStreetMap'te okulun üzerine sağ tıklayarak alabilirsiniz; okul haritada bu noktada görünür.</p>
+          <p class="hint">Bağışçılar paketleri kargoyla doğrudan bu adrese gönderir.</p>
         </div>
       }
 
@@ -48,7 +80,7 @@
       @for (e of errors(); track e) {
         <p class="form-error">{{ e }}</p>
       }
-      <button type="submit" class="submit-btn" [disabled]="form.invalid || saving()">{{ saving() ? 'Gönderiliyor...' : 'Başvuruyu Tamamla' }}</button>
+      <button type="submit" class="submit-btn" [disabled]="form.invalid || saving() || mebBlocked()">{{ saving() ? 'Gönderiliyor...' : 'Başvuruyu Tamamla' }}</button>
     </form>
     <p class="switch-link">Zaten hesabın var mı? <a routerLink="/giris">Giriş yap</a></p>
   </div>

@@ -2,6 +2,8 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Spika.Application.Common.Exceptions;
 using Spika.Application.Common.Interfaces;
+using Spika.Application.DTOs;
+using Spika.Application.Features.Schools.Common;
 
 namespace Spika.Application.Features.Schools.Queries.GetSchoolById;
 
@@ -14,11 +16,13 @@ public record SchoolDetailDto(
     int StudentCount,
     string Province,
     string District,
+    string Address,
     double Latitude,
     double Longitude,
     bool IsVerified,
     bool IsDigitallyReady,
-    List<NeedDto> Needs
+    List<NeedDto> Needs,
+    MebProfileDto? Meb
 );
 
 public record NeedDto(
@@ -57,6 +61,9 @@ public class GetSchoolByIdQueryHandler : IRequestHandler<GetSchoolByIdQuery, Sch
             throw new NotFoundException("Okul bulunamadı.");
         }
 
+        // MEB listesindeki fiziki durum bilgisi (örnek veri okullarında bulunmayabilir)
+        var meb = await MebProfiles.FindAsync(_context, school.MebCode, cancellationToken);
+
         return new SchoolDetailDto(
             school.Id,
             school.Name,
@@ -64,6 +71,7 @@ public class GetSchoolByIdQueryHandler : IRequestHandler<GetSchoolByIdQuery, Sch
             school.StudentCount,
             school.Province,
             school.District,
+            school.Address,
             school.Latitude,
             school.Longitude,
             school.IsVerified,
@@ -80,7 +88,8 @@ public class GetSchoolByIdQueryHandler : IRequestHandler<GetSchoolByIdQuery, Sch
                 n.OnlyNewOrLightlyUsed,
                 n.NoSmallParts,
                 n.CleanAndComplete
-            )).ToList()
+            )).ToList(),
+            meb
         );
     }
 }

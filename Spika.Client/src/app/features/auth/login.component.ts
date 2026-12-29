@@ -53,8 +53,13 @@ export class LoginComponent implements OnInit {
     });
   }
 
+  fillForm(user: DevUser) {
+    this.errors.set([]);
+    this.loginForm.setValue({ email: user.email, password: user.password });
+  }
+
   private redirectByRole(res: AuthResponse) {
-    if (res.role === 'Admin') this.router.navigate(['/admin/dogrulama']);
+    if (res.role === 'Admin') this.router.navigate(['/admin/genel']);
     else if (res.role === 'SchoolManager') this.router.navigate(['/okul/panel']);
     else if (res.role === 'Mentor') this.router.navigate(['/mentor']);
     else this.router.navigate(['/bagisci/okullar']);

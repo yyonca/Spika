@@ -2,15 +2,8 @@ using Spika.Domain.Enums;
 
 namespace Spika.Application.DTOs;
 
-public record CreateSchoolRequest(
-    string Name,
-    SchoolType Type,
-    int StudentCount,
-    string Province,
-    string District,
-    double Latitude,
-    double Longitude
-);
+// Okulun adı, türü, il/ilçesi ve konumu MEB listesinden gelir
+public record CreateSchoolRequest(int StudentCount, string Address);
 
 public record CreateNeedRequest(
     NeedCategory Category,
@@ -29,18 +22,3 @@ public record UpdateNeedRequest(
     bool NoSmallParts,
     bool CleanAndComplete
 );
-
-public record CreateDonationItemRequest(
-    Guid NeedId,
-    int Quantity,
-    ItemCondition ItemCondition
-);
-
-public record CreateDonationRequest(
-    Guid SchoolId,
-    DeliveryMethod DeliveryMethod,
-    bool IsAnonymous,
-    List<CreateDonationItemRequest> Items
-);
-
-public record CreateDonationResponse(string PackageCode);

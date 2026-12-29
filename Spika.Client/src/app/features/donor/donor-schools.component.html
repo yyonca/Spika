@@ -64,23 +64,7 @@
     </div>
   }
 
-  <section class="my-donations">
-    <h3>Bağışlarım</h3>
-    @for (d of donations(); track d.id) {
-      <article class="card donation">
-        <div class="donation-head">
-          <span class="package">{{ d.packageCode }}</span>
-          <span class="badge status-Open">{{ statusLabels[d.status] || d.status }}</span>
-        </div>
-        <p class="muted small">{{ d.schoolName }}, {{ d.schoolProvince }} · {{ d.createdAt | date: 'd MMM y' }} · {{ deliveryLabel(d.deliveryMethod) }}@if (d.isAnonymous) { · Anonim }</p>
-        <p class="small">
-          @for (item of d.items; track $index) {
-            {{ item.quantity }} × {{ item.itemName }} ({{ conditionLabel(item.condition) }})@if (!$last) {, }
-          }
-        </p>
-      </article>
-    } @empty {
-      <p class="muted small">Henüz bağışın yok. Bir okul kartına tıklayarak ilk bağışını yapabilirsin.</p>
-    }
-  </section>
+  <p class="my-donations-link muted small">
+    Bağış yaptın mı? Takip numarasını girmek ve durumunu görmek için <a routerLink="/bagisci/bagislarim">Bağışlarım</a> sayfasına git.
+  </p>
 </div>

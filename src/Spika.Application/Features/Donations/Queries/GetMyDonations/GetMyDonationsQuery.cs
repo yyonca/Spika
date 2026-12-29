@@ -1,24 +1,13 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Spika.Application.Common.Interfaces;
+using Spika.Application.DTOs;
+using Spika.Application.Features.Donations.Common;
+using Spika.Domain.Enums;
 
 namespace Spika.Application.Features.Donations.Queries.GetMyDonations;
 
 public record GetMyDonationsQuery(Guid DonorId) : IRequest<List<MyDonationDto>>;
-
-public record MyDonationDto(
-    Guid Id,
-    string PackageCode,
-    string SchoolName,
-    string SchoolProvince,
-    string Status,
-    string DeliveryMethod,
-    bool IsAnonymous,
-    DateTime CreatedAt,
-    List<MyDonationItemDto> Items
-);
-
-public record MyDonationItemDto(string ItemName, int Quantity, string Condition);
 
 public class GetMyDonationsQueryHandler : IRequestHandler<GetMyDonationsQuery, List<MyDonationDto>>
 {
@@ -32,8 +21,10 @@ public class GetMyDonationsQueryHandler : IRequestHandler<GetMyDonationsQuery, L
     public async Task<List<MyDonationDto>> Handle(GetMyDonationsQuery request, CancellationToken cancellationToken)
     {
         var donations = await _context.Donations
+            .AsNoTracking()
             .Include(d => d.School)
             .Include(d => d.DonationItems)
+            .Include(d => d.StatusHistories)
             .Where(d => d.DonorId == request.DonorId)
             .OrderByDescending(d => d.CreatedAt)
             .ToListAsync(cancellationToken);
@@ -43,11 +34,20 @@ public class GetMyDonationsQueryHandler : IRequestHandler<GetMyDonationsQuery, L
             d.PackageCode,
             d.School.Name,
             d.School.Province,
+            d.School.Address,
             d.Status.ToString(),
-            d.DeliveryMethod.ToString(),
             d.IsAnonymous,
             d.CreatedAt,
-            d.DonationItems.Select(i => new MyDonationItemDto(i.ItemName, i.Quantity, i.Condition.ToString())).ToList()
+            d.CargoCompany?.ToString(),
+            d.TrackingNumber,
+            d.ShippedAt,
+            d.DeliveredAt,
+            d.TrackingCheck.ToString(),
+            DonationRules.CanEditTracking(d),
+            DonationRules.CanCancel(d),
+            d.Status == DonationStatus.AwaitingShipment ? d.CreatedAt.AddDays(DonationRules.AutoCancelDays) : null,
+            DonationRules.Items(d),
+            DonationRules.HistoryByRole(d)
         )).ToList();
     }
 }

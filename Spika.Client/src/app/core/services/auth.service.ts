@@ -12,11 +12,25 @@ export interface AuthResponse {
   token: string;
 }
 
+// Kayıt formunda MEB adresinin ait olduğu okul (backend MebSchoolLookupDto)
+export interface MebSchoolLookup {
+  institutionCode: string;
+  name: string;
+  type: string;
+  province: string;
+  district: string;
+  address: string | null;
+  studentCount: number | null;
+  isRegistered: boolean;
+}
+
 export interface DevUser {
   id: string;
   fullName: string;
   email: string;
   role: string;
+  password: string;
+  note: string;
 }
 
 export interface LoginRequest {
@@ -36,13 +50,8 @@ export interface RegisterSchoolManagerRequest {
   fullName: string;
   email: string;
   password: string;
-  schoolName: string;
-  schoolType: number;
   studentCount: number;
-  province: string;
-  district: string;
-  latitude: number;
-  longitude: number;
+  address: string;
 }
 
 export interface RegisterMentorRequest {
@@ -74,6 +83,11 @@ export class AuthService {
   // Okul yetkilisi kaydı: kullanıcıyla birlikte okulu da (onay bekleyen olarak) oluşturur
   registerSchoolManager(request: RegisterSchoolManagerRequest): Observable<AuthResponse> {
     return this.authenticate(this.http.post<AuthResponse>(`${this.apiUrl}/register-school`, request));
+  }
+
+  // MEB adresinin hangi okula ait olduğunu sorgular; listede yoksa 404 döner
+  lookupMebSchool(email: string): Observable<MebSchoolLookup> {
+    return this.http.get<MebSchoolLookup>(`${this.apiUrl}/meb-school`, { params: { email } });
   }
 
   // Mentor kaydı: kullanıcıyla birlikte mentor profilini oluşturur
